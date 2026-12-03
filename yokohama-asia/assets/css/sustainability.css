@@ -1,0 +1,280 @@
+/* Sustainability page — reuses about filter styles when about.css is also loaded */
+
+.sustain-hero {
+	position: relative;
+	min-height: min(76vh, 740px);
+	display: grid;
+	align-items: end;
+	color: #fff;
+	background: #0b0b0b;
+	overflow: hidden;
+}
+
+.sustain-hero__media {
+	position: absolute;
+	inset: 0;
+	background: center / cover no-repeat #123;
+}
+
+.sustain-hero__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgba(6, 18, 12, 0.25) 0%, rgba(6, 18, 12, 0.55) 45%, rgba(6, 18, 12, 0.88) 100%),
+		radial-gradient(ellipse at 75% 15%, rgba(200, 16, 46, 0.18), transparent 42%);
+}
+
+.sustain-hero[data-mode="video"] .sustain-hero__media iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	pointer-events: none;
+	transform: scale(1.12);
+}
+
+.sustain-hero__content {
+	position: relative;
+	z-index: 1;
+	padding: calc(var(--ya-header-h) + 4rem) 0 4.5rem;
+}
+
+.sustain-hero .breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	align-items: center;
+	margin: 0 0 1.4rem;
+	color: rgba(255, 255, 255, 0.62);
+	font-size: 0.82rem;
+}
+
+.sustain-hero .breadcrumb a {
+	color: rgba(255, 255, 255, 0.84);
+}
+
+.sustain-hero .breadcrumb a:hover {
+	color: #fff;
+}
+
+.sustain-hero__eyebrow,
+.sustain-detail__eyebrow,
+.sustain-milestones__eyebrow {
+	margin: 0 0 0.7rem;
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #ff6b7f;
+}
+
+.sustain-detail__eyebrow,
+.sustain-milestones__eyebrow {
+	color: var(--ya-red);
+}
+
+.sustain-hero__title {
+	margin: 0 0 1rem;
+	max-width: 16ch;
+	font-size: clamp(2.1rem, 4.8vw, 4.1rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+.sustain-hero__lead {
+	margin: 0;
+	max-width: 44ch;
+	font-size: clamp(1rem, 1.4vw, 1.12rem);
+	color: rgba(255, 255, 255, 0.86);
+}
+
+.sustain-detail {
+	padding: 4.75rem 0 3.5rem;
+	background: linear-gradient(180deg, #f6f8f6 0%, #fff 60%);
+}
+
+.sustain-detail__intro {
+	max-width: 46rem;
+	margin-bottom: 2.5rem;
+}
+
+.sustain-detail__title {
+	margin: 0 0 1rem;
+	font-size: clamp(1.7rem, 3vw, 2.5rem);
+	font-weight: 800;
+	line-height: 1.15;
+}
+
+.sustain-detail__text {
+	margin: 0;
+	color: var(--ya-gray-700);
+	font-size: 1.05rem;
+}
+
+.sustain-detail__pillars-title {
+	margin: 0 0 1.25rem;
+	font-size: 1.15rem;
+	font-weight: 800;
+}
+
+.sustain-pillars {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+
+.sustain-pillar {
+	display: grid;
+	grid-template-rows: 220px auto;
+	background: #fff;
+	border: 1px solid var(--ya-gray-200);
+	overflow: hidden;
+}
+
+.sustain-pillar__media {
+	overflow: hidden;
+	background: #ddd;
+}
+
+.sustain-pillar__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.55s var(--ya-ease);
+}
+
+.sustain-pillar:hover .sustain-pillar__media img {
+	transform: scale(1.05);
+}
+
+.sustain-pillar__body {
+	padding: 1.2rem 1.15rem 1.35rem;
+}
+
+.sustain-pillar__title {
+	margin: 0 0 0.55rem;
+	font-size: 1.08rem;
+	font-weight: 800;
+}
+
+.sustain-pillar__text {
+	margin: 0;
+	color: var(--ya-gray-700);
+	font-size: 0.94rem;
+}
+
+.sustain-milestones {
+	padding: 4.25rem 0 5rem;
+	background: #101410;
+	color: #fff;
+}
+
+.sustain-milestones__header {
+	margin-bottom: 1.5rem;
+}
+
+.sustain-milestones__title {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+	font-weight: 800;
+}
+
+.sustain-milestones__lead {
+	margin: 0;
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.sustain-milestones .about-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+	margin: 1.5rem 0 2rem;
+}
+
+.sustain-milestones .about-filter {
+	min-height: 36px;
+	padding: 0.4rem 0.9rem;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	background: transparent;
+	color: #fff;
+	font-size: 0.82rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.2s var(--ya-ease), border-color 0.2s var(--ya-ease);
+}
+
+.sustain-milestones .about-filter:hover,
+.sustain-milestones .about-filter.is-active {
+	background: var(--ya-red);
+	border-color: var(--ya-red);
+}
+
+.sustain-milestone-list {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.sustain-milestone {
+	display: grid;
+	grid-template-columns: minmax(220px, 360px) minmax(0, 1fr);
+	gap: 1.5rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	padding-top: 1.5rem;
+}
+
+.sustain-milestone__media {
+	overflow: hidden;
+	min-height: 220px;
+	background: #222;
+}
+
+.sustain-milestone__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.55s var(--ya-ease);
+}
+
+.sustain-milestone:hover .sustain-milestone__media img {
+	transform: scale(1.04);
+}
+
+.sustain-milestone__year {
+	margin: 0 0 0.4rem;
+	color: #ff6b7f;
+	font-size: 0.95rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+
+.sustain-milestone__title {
+	margin: 0 0 0.7rem;
+	font-size: 1.3rem;
+	font-weight: 800;
+}
+
+.sustain-milestone__text {
+	margin: 0;
+	max-width: 60ch;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 960px) {
+	.sustain-pillars,
+	.sustain-milestone {
+		grid-template-columns: 1fr;
+	}
+
+	.sustain-pillar {
+		grid-template-rows: 200px auto;
+	}
+}
+
+@media (max-width: 640px) {
+	.sustain-hero {
+		min-height: 68vh;
+	}
+}

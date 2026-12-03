@@ -1,0 +1,340 @@
+(() => {
+	'use strict';
+
+	const root = document.querySelector('[data-product-detail]');
+	if (!root) return;
+
+	const params = new URLSearchParams(window.location.search);
+	const bootId = root.getAttribute('data-product-id') || '';
+	const productId = bootId || params.get('id') || 'advan-v61';
+	const site = window.yokohamaSite || { market: 'th', contentLang: 'th' };
+	const contentLang = site.contentLang || 'th';
+	const catalog = window.yokohamaLineup || [];
+	const detailsMap = window.yokohamaProductDetails || {};
+	const productHref = window.yokohamaProductHref || ((id) => `preview-product?id=${encodeURIComponent(id)}`);
+	const dealersUrl = root.getAttribute('data-dealers-url') || 'preview-dealers';
+	const lineupUrl = root.getAttribute('data-lineup-url') || 'preview-products';
+	const homeUrl = root.getAttribute('data-home-url') || 'preview-home';
+
+	const base = catalog.find((item) => item.id === productId);
+	if (!base) {
+		root.innerHTML = `<div class="container"><p class="lineup-empty">ไม่พบสินค้า</p><p><a class="btn btn--dark" href="${lineupUrl}">กลับไปไลน์อัป</a></p></div>`;
+		return;
+	}
+
+	const detail = detailsMap[productId] || {};
+	const copy = (base.i18n && (base.i18n[contentLang] || base.i18n.en || base.i18n.th)) || {};
+	const product = {
+		...base,
+		headline: copy.headline || base.headline,
+		description: copy.description || base.description,
+		heroType: detail.heroType || 'image',
+		heroVideoId: detail.heroVideoId || '',
+		heroImage: detail.heroImage || base.image,
+		gallery: detail.gallery || [base.image],
+		specsCarousel: detail.specsCarousel || [{ image: base.image, caption: base.model }],
+		applications: detail.applications || [],
+		benefits: detail.benefits || [],
+		features: detail.features || [],
+		sizeTable: detail.sizeTable || (base.sizes || []).map((size) => ({ size, li: '-', rim: '-', oe: '-', note: '' })),
+		downloads: detail.downloads || [],
+		related: detail.related || [],
+	};
+
+	document.title = `${product.family} ${product.model} — โยโกฮาม่า เอเชีย`;
+
+	const scoreLabels = [
+		{ key: 'handling', label: 'Handling' },
+		{ key: 'silence', label: 'Silence' },
+		{ key: 'comfort', label: 'Comfort' },
+		{ key: 'dry', label: 'Dry' },
+		{ key: 'wet', label: 'Wet' },
+		{ key: 'wear', label: 'Wear' },
+		{ key: 'fuel', label: 'Fuel Saving' },
+	];
+
+	const renderScores = (scores = {}) =>
+		scoreLabels
+			.map(({ key, label }) => {
+				const value = Math.max(0, Math.min(5, Number(scores[key]) || 0));
+				const segments = Array.from({ length: 5 }, (_, i) => {
+					const filled = i < value ? ' is-filled' : '';
+					return `<span class="lineup-card__seg${filled}"></span>`;
+				}).join('');
+				return `<li class="lineup-card__score"><span class="lineup-card__score-label">${label}</span><span class="lineup-card__score-bar">${segments}</span></li>`;
+			})
+			.join('');
+
+	const infoCards = (items) =>
+		items
+			.map(
+				(item) => `
+			<article class="pd-info-card">
+				<h3>${item.title}</h3>
+				<p>${item.text}</p>
+			</article>`
+			)
+			.join('');
+
+	const relatedProducts = product.related
+		.map((id) => catalog.find((item) => item.id === id))
+		.filter(Boolean)
+		.map((item) => {
+			const loc = (item.i18n && (item.i18n[contentLang] || item.i18n.en || item.i18n.th)) || {};
+			return {
+				...item,
+				headline: loc.headline || item.headline,
+				description: loc.description || item.description,
+			};
+		});
+
+	const heroMedia =
+		product.heroType === 'video' && product.heroVideoId
+			? `<div class="pd-hero__media pd-hero__media--video">
+					<iframe
+						src="https://www.youtube.com/embed/${product.heroVideoId}?modestbranding=1&rel=0&playsinline=1"
+						title="${product.family} ${product.model}"
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+						allowfullscreen
+					></iframe>
+				</div>`
+			: `<div class="pd-hero__media" style="--pd-hero-image:url('${product.heroImage}')"></div>`;
+
+	root.innerHTML = `
+		<section class="pd-hero">
+			${heroMedia}
+			<div class="pd-hero__content container">
+				<nav class="breadcrumb" aria-label="breadcrumb">
+					<a href="${homeUrl}">หน้าแรก</a>
+					<span aria-hidden="true">/</span>
+					<a href="${lineupUrl}">ไลน์อัปผลิตภัณฑ์</a>
+					<span aria-hidden="true">/</span>
+					<span>${product.family} ${product.model}</span>
+				</nav>
+				<p class="pd-hero__eyebrow">${product.family}</p>
+				<h1 class="pd-hero__title">${product.family} ${product.model}</h1>
+				<p class="pd-hero__headline">${product.headline}</p>
+			</div>
+		</section>
+
+		<section class="pd-section">
+			<div class="container pd-overview">
+				<div class="pd-gallery" data-pd-gallery>
+					<div class="pd-gallery__main">
+						<img src="${product.gallery[0]}" alt="${product.family} ${product.model}" data-pd-gallery-main width="800" height="520" decoding="async">
+					</div>
+					<div class="pd-gallery__thumbs">
+						${product.gallery
+							.map(
+								(src, i) =>
+									`<button type="button" class="pd-gallery__thumb${i === 0 ? ' is-active' : ''}" data-pd-gallery-thumb="${src}" aria-label="ภาพที่ ${i + 1}"><img src="${src}" alt="" width="160" height="100" loading="lazy"></button>`
+							)
+							.join('')}
+					</div>
+				</div>
+				<div class="pd-summary">
+					<p class="pd-summary__pattern">Pattern No. ${product.pattern}</p>
+					<p class="pd-summary__text">${product.description}</p>
+					<p class="pd-summary__meta">${product.vehicle} · ${product.usage}${product.season ? ` · ${product.season}` : ''}</p>
+					<ul class="lineup-card__scores pd-summary__scores">${renderScores(product.scores)}</ul>
+					<div class="pd-summary__actions">
+						<button class="btn btn--primary" type="button" data-tyre-search-open="size">ค้นหาขนาดยาง</button>
+						<a class="btn btn--outline" href="${dealersUrl}">ค้นหาตัวแทนจำหน่าย</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="pd-section pd-section--muted">
+			<div class="container">
+				<header class="section__header">
+					<h2 class="section__title">ภาพ Spec / รายละเอียด</h2>
+				</header>
+				<div class="pd-carousel" data-pd-carousel>
+					<div class="pd-carousel__viewport">
+						<div class="pd-carousel__track" data-pd-carousel-track>
+							${product.specsCarousel
+								.map(
+									(slide) => `
+								<figure class="pd-carousel__slide">
+									<img src="${slide.image}" alt="${slide.caption || ''}" width="960" height="540" loading="lazy" decoding="async">
+									<figcaption>${slide.caption || ''}</figcaption>
+								</figure>`
+								)
+								.join('')}
+						</div>
+					</div>
+					<div class="pd-carousel__controls">
+						<button type="button" class="featured-slider__btn" data-pd-carousel-prev aria-label="ก่อนหน้า">‹</button>
+						<button type="button" class="featured-slider__btn" data-pd-carousel-next aria-label="ถัดไป">›</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="pd-section">
+			<div class="container">
+				<header class="section__header">
+					<h2 class="section__title">Application / Benefits / Features</h2>
+				</header>
+				<div class="pd-tabs" data-pd-tabs>
+					<div class="pd-tabs__nav" role="tablist">
+						<button type="button" class="pd-tabs__btn is-active" role="tab" aria-selected="true" data-pd-tab="applications">Application</button>
+						<button type="button" class="pd-tabs__btn" role="tab" aria-selected="false" data-pd-tab="benefits">Benefits</button>
+						<button type="button" class="pd-tabs__btn" role="tab" aria-selected="false" data-pd-tab="features">Features</button>
+					</div>
+					<div class="pd-tabs__panel is-active" data-pd-panel="applications">
+						<div class="pd-info-grid">${infoCards(product.applications)}</div>
+					</div>
+					<div class="pd-tabs__panel" data-pd-panel="benefits" hidden>
+						<div class="pd-info-grid">${infoCards(product.benefits)}</div>
+					</div>
+					<div class="pd-tabs__panel" data-pd-panel="features" hidden>
+						<div class="pd-info-grid">${infoCards(product.features)}</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="pd-section pd-section--muted">
+			<div class="container">
+				<header class="section__header">
+					<h2 class="section__title">ตารางขนาดยาง</h2>
+				</header>
+				<div class="pd-table-wrap">
+					<table class="pd-table">
+						<thead>
+							<tr>
+								<th>Size</th>
+								<th>LI / Speed</th>
+								<th>Rim</th>
+								<th>OE / Fitment</th>
+								<th>Note</th>
+							</tr>
+						</thead>
+						<tbody>
+							${product.sizeTable
+								.map(
+									(row) => `
+								<tr>
+									<td>${row.size}</td>
+									<td>${row.li || '-'}</td>
+									<td>${row.rim || '-'}</td>
+									<td>${row.oe || '-'}</td>
+									<td>${row.note || '-'}</td>
+								</tr>`
+								)
+								.join('')}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<section class="pd-section">
+			<div class="container">
+				<header class="section__header">
+					<h2 class="section__title">ดาวน์โหลด</h2>
+				</header>
+				<ul class="pd-downloads">
+					${product.downloads
+						.map(
+							(file) => `
+						<li>
+							<a class="pd-download" href="${file.url}" target="_blank" rel="noopener noreferrer">
+								<span class="pd-download__type">PDF</span>
+								<span class="pd-download__label">${file.labelTh || file.label}</span>
+								<span class="pd-download__action">เปิดไฟล์</span>
+							</a>
+						</li>`
+						)
+						.join('')}
+				</ul>
+			</div>
+		</section>
+
+		<section class="pd-section pd-section--muted">
+			<div class="container">
+				<header class="section__header section__header--row">
+					<div><h2 class="section__title">Related Products</h2></div>
+					<a class="text-link" href="${lineupUrl}">ดูยางทั้งหมด</a>
+				</header>
+				<div class="featured-cards pd-related">
+					${relatedProducts
+						.map(
+							(item) => `
+						<article class="lineup-card">
+							<a class="lineup-card__media" href="${productHref(item.id)}">
+								<img src="${item.image}" alt="${item.family} ${item.model}" width="640" height="420" loading="lazy" decoding="async">
+							</a>
+							<div class="lineup-card__banner">
+								<div class="lineup-card__brand">
+									<span class="lineup-card__family">${item.family}</span>
+									<span class="lineup-card__model">${item.model}</span>
+								</div>
+								<div class="lineup-card__pattern">Pattern No. ${item.pattern}</div>
+							</div>
+							<div class="lineup-card__body">
+								<h3 class="lineup-card__headline">${item.headline}</h3>
+								<p class="lineup-card__text">${item.description}</p>
+								<p class="lineup-card__meta">${item.vehicle} · ${item.usage}</p>
+							</div>
+							<div class="lineup-card__actions">
+								<a class="btn btn--outline-red" href="${productHref(item.id)}">ดูรายละเอียด</a>
+							</div>
+						</article>`
+						)
+						.join('') || '<p class="lineup-empty">ไม่มีสินค้าที่เกี่ยวข้อง</p>'}
+				</div>
+			</div>
+		</section>
+	`;
+
+	/* Gallery thumbs */
+	const mainImg = root.querySelector('[data-pd-gallery-main]');
+	root.querySelectorAll('[data-pd-gallery-thumb]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const src = btn.getAttribute('data-pd-gallery-thumb');
+			if (mainImg && src) mainImg.src = src;
+			root.querySelectorAll('[data-pd-gallery-thumb]').forEach((el) => el.classList.toggle('is-active', el === btn));
+		});
+	});
+
+	/* Specs carousel */
+	const track = root.querySelector('[data-pd-carousel-track]');
+	const slides = [...root.querySelectorAll('.pd-carousel__slide')];
+	let carouselIndex = 0;
+	const updateCarousel = () => {
+		if (!track || !slides.length) return;
+		track.style.transform = `translateX(-${carouselIndex * 100}%)`;
+	};
+	root.querySelector('[data-pd-carousel-prev]')?.addEventListener('click', () => {
+		carouselIndex = (carouselIndex - 1 + slides.length) % slides.length;
+		updateCarousel();
+	});
+	root.querySelector('[data-pd-carousel-next]')?.addEventListener('click', () => {
+		carouselIndex = (carouselIndex + 1) % slides.length;
+		updateCarousel();
+	});
+	updateCarousel();
+
+	/* Tabs */
+	const tabRoot = root.querySelector('[data-pd-tabs]');
+	tabRoot?.querySelectorAll('[data-pd-tab]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const key = btn.getAttribute('data-pd-tab');
+			tabRoot.querySelectorAll('[data-pd-tab]').forEach((el) => {
+				const active = el === btn;
+				el.classList.toggle('is-active', active);
+				el.setAttribute('aria-selected', active ? 'true' : 'false');
+			});
+			tabRoot.querySelectorAll('[data-pd-panel]').forEach((panel) => {
+				const active = panel.getAttribute('data-pd-panel') === key;
+				panel.classList.toggle('is-active', active);
+				panel.hidden = !active;
+			});
+		});
+	});
+
+	document.querySelector('[data-header]')?.classList.add('is-solid');
+})();

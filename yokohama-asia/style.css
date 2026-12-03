@@ -1,0 +1,13 @@
+/*
+Theme Name: Yokohama Asia
+Theme URI: https://www.yokohama.eu/
+Author: Yokohama Asia
+Description: Custom corporate theme inspired by yokohama.eu — homepage, tyre search panel, and bilingual-ready layout.
+Version: 0.1.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 8.0
+Text Domain: yokohama-asia
+*/
+
+/* Main styles load from assets/css/main.css via functions.php */

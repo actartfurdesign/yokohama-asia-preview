@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>โยโกฮาม่า เอเชีย — ตัวอย่างหน้าแรก</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="yokohama-asia/assets/css/main.css">
+</head>
+<body>
+<div class="site" id="page">
+	<header class="site-header" data-header>
+		<div class="site-header__inner">
+			<div class="site-header__brand">
+				<a class="site-logo" href="preview-home">
+					<img class="site-logo__img" src="logo/logo.png" alt="Yokohama" width="180" height="40" decoding="async">
+				</a>
+			</div>
+			<button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">
+				<span class="nav-toggle__bar"></span><span class="nav-toggle__bar"></span>
+			</button>
+			<nav id="primary-nav" class="primary-nav" data-primary-nav>
+				<ul class="primary-nav__list">
+										<li class="menu-item menu-item-has-children menu-item--mega">
+						<a href="preview-products" data-mega-trigger aria-expanded="false" aria-haspopup="true" data-i18n="navProducts">ผลิตภัณฑ์</a>
+						<div class="mega-menu" data-mega-menu>
+							<div class="mega-menu__panel container">
+								<div class="mega-menu__families">
+									<a class="mega-menu__card" href="preview-advan">
+										<span class="mega-menu__card-media">
+											<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_ADVAN.png" alt="" width="320" height="200" loading="lazy" decoding="async">
+										</span>
+										<span class="mega-menu__card-body">
+											<span class="mega-menu__card-name">ADVAN</span>
+											<span class="mega-menu__card-text" data-i18n="familyAdvan">สมรรถนะสูงสำหรับการขับขี่ระดับพรีเมียม</span>
+										</span>
+									</a>
+									<a class="mega-menu__card" href="preview-geolandar">
+										<span class="mega-menu__card-media">
+											<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_GEOLANDAR.png" alt="" width="320" height="200" loading="lazy" decoding="async">
+										</span>
+										<span class="mega-menu__card-body">
+											<span class="mega-menu__card-name">GEOLANDAR</span>
+											<span class="mega-menu__card-text" data-i18n="familyGeolandar">ทนทาน มั่นใจ ทั้งในเมืองและนอกถนน</span>
+										</span>
+									</a>
+									<a class="mega-menu__card" href="preview-bluearth">
+										<span class="mega-menu__card-media">
+											<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_BLUEARTHx1.png" alt="" width="320" height="200" loading="lazy" decoding="async">
+										</span>
+										<span class="mega-menu__card-body">
+											<span class="mega-menu__card-name">BLUEARTH</span>
+											<span class="mega-menu__card-text" data-i18n="familyBluearth">นุ่มนวล ประหยัด สำหรับทุกวัน</span>
+										</span>
+									</a>
+									<a class="mega-menu__card" href="preview-products?family=iceGUARD">
+										<span class="mega-menu__card-media">
+											<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/514x323_ADVAN-A052Angle.png" alt="" width="320" height="200" loading="lazy" decoding="async">
+										</span>
+										<span class="mega-menu__card-body">
+											<span class="mega-menu__card-name">iceGUARD</span>
+											<span class="mega-menu__card-text" data-i18n="familyIceguard">ยึดเกาะมั่นใจในสภาพหนาวและถนนลื่น</span>
+										</span>
+									</a>
+								</div>
+								<div class="mega-menu__aside">
+									<p class="mega-menu__aside-title" data-i18n="exploreProducts">สำรวจผลิตภัณฑ์</p>
+									<ul class="mega-menu__links">
+										<li><a href="preview-products" data-i18n="productLineup">ไลน์อัปผลิตภัณฑ์</a></li>
+										<li><a href="#" data-i18n="productInfo">ข้อมูลผลิตภัณฑ์</a></li>
+										<li><a href="preview-tyre-regulation" data-i18n="navTyreRegulation">Tyre Regulation</a></li>
+										<li><a href="#" data-i18n="productOem">ผลิตภัณฑ์ OEM</a></li>
+										<li><a href="#" data-i18n="tyreRecommend">แนะนำยาง</a></li>
+									</ul>
+									<button class="btn btn--primary btn--small" type="button" data-tyre-search-open="car" data-i18n="findTyres">ค้นหายาง</button>
+								</div>
+							</div>
+						</div>
+					</li>
+					<li class="menu-item"><a href="preview-dealers" data-i18n="navDealers">ตัวแทนจำหน่าย</a></li>
+					<li class="menu-item"><a href="preview-reviews" data-i18n="navReviews">รีวิว</a></li>
+					<li class="menu-item"><a href="preview-news" data-i18n="navNews">ข่าวสาร</a></li>
+					<li class="menu-item"><a href="preview-knowledge" data-i18n="navKnowledge">ความรู้</a></li>
+					<li class="menu-item menu-item-has-children">
+						<a href="preview-about" data-i18n="navAbout">เกี่ยวกับเรา</a>
+						<ul class="sub-menu">
+							<li><a href="preview-about" data-i18n="aboutYokohama">เกี่ยวกับโยโกฮาม่า</a></li>
+							<li><a href="preview-sustainability" data-i18n="navSustainability">Sustainability</a></li>
+							<li><a href="preview-corporate" data-i18n="navCorporate">Corporate</a></li>
+							<li><a href="preview-partnerships" data-i18n="navPartnerships">Partnerships</a></li>
+							<li><a href="preview-media" data-i18n="aboutMedia">สื่อ</a></li>
+							<li><a href="preview-career" data-i18n="aboutCareers">ร่วมงานกับเรา</a></li>
+						</ul>
+					</li>
+					<li class="menu-item"><a href="preview-contact" data-i18n="aboutContact">ติดต่อเรา</a></li>
+				</ul>
+			</nav>
+			<div class="site-header__actions">
+				<button type="button" class="site-search-toggle" data-site-search-open aria-expanded="false" aria-controls="site-search-modal" data-i18n-aria="searchAria" aria-label="ค้นหา">
+					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+				</button>
+				<a class="btn btn--light" href="preview-dealers" data-i18n="findDealers">แผนที่ตัวแทนจำหน่าย</a>
+				<button class="btn btn--primary" type="button" data-tyre-search-open="car" data-i18n="findTyres">ค้นหายาง</button>
+				<div class="lang-switcher" data-lang-switcher>
+					<button class="lang-switcher__toggle" type="button" data-lang-toggle aria-expanded="false" aria-controls="lang-panel">
+						<img class="lang-switcher__flag" src="https://flagcdn.com/w40/th.png" alt="" width="20" height="20" decoding="async" aria-hidden="true" data-lang-flag>
+						<span data-lang-label>TH</span>
+						<svg class="icon-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+					</button>
+					<div id="lang-panel" class="lang-switcher__menu" data-lang-panel hidden role="listbox" data-i18n-aria="langPanelAria" aria-label="เลือกภาษา">
+						<ul class="lang-switcher__list">
+							<li>
+								<button type="button" class="lang-switcher__option is-current" data-lang-option data-lang-code="th" data-lang-iso="th" aria-selected="true">
+									<img class="lang-switcher__flag" src="https://flagcdn.com/w40/th.png" alt="" width="20" height="20" decoding="async">
+									<span>TH</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="lang-switcher__option" data-lang-option data-lang-code="vn" data-lang-iso="vn" aria-selected="false">
+									<img class="lang-switcher__flag" src="https://flagcdn.com/w40/vn.png" alt="" width="20" height="20" decoding="async">
+									<span>VN</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="lang-switcher__option" data-lang-option data-lang-code="ph" data-lang-iso="ph" aria-selected="false">
+									<img class="lang-switcher__flag" src="https://flagcdn.com/w40/ph.png" alt="" width="20" height="20" decoding="async">
+									<span>PH</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="lang-switcher__option" data-lang-option data-lang-code="my" data-lang-iso="my" aria-selected="false">
+									<img class="lang-switcher__flag" src="https://flagcdn.com/w40/my.png" alt="" width="20" height="20" decoding="async">
+									<span>MY</span>
+								</button>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<main id="main" class="site-main site-main--home">
+		<section class="hero" data-hero>
+			<div class="hero__slides" data-hero-slides>
+				<article class="hero__slide hero__slide--video is-active" data-hero-slide>
+					<div class="hero__media hero__media--video" aria-hidden="true">
+						<iframe
+							id="ya-hero-yt"
+							src="https://www.youtube.com/embed/CR_29vaUyPE?modestbranding=1&amp;fs=0&amp;autoplay=1&amp;controls=0&amp;mute=1&amp;rel=0&amp;iv_load_policy=3&amp;playsinline=1&amp;enablejsapi=1"
+							title="Yokohama"
+							loading="eager"
+							allow="autoplay; encrypted-media; picture-in-picture"
+							referrerpolicy="strict-origin-when-cross-origin"
+							tabindex="-1"
+						></iframe>
+					</div>
+				</article>
+				<article class="hero__slide" data-hero-slide style="--hero-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80')">
+					<div class="hero__media" aria-hidden="true"></div>
+					<div class="hero__content container">
+						<h1 class="hero__title">ยึดเกาะมั่นใจ<br>ทุกฤดูกาล</h1>
+						<p class="hero__text">ตั้งแต่หน้าร้อนจนถึงหน้าหนาว ค้นพบยางที่ออกแบบมาเพื่อความมั่นใจในทุกสภาพถนน</p>
+						<a class="btn btn--ghost" href="#">ดูยางทั้งหมด</a>
+					</div>
+				</article>
+				<article class="hero__slide" data-hero-slide style="--hero-image:url('https://images.unsplash.com/photo-1485291571150-772bcfc10da1?auto=format&fit=crop&w=1920&q=80')">
+					<div class="hero__media" aria-hidden="true"></div>
+					<div class="hero__content container">
+						<h1 class="hero__title">หาขนาดที่ใช่<br>สำหรับรถของคุณ</h1>
+						<p class="hero__text">ค้นหาตามรุ่นรถหรือขนาดยาง เพื่อพบสมรรถนะโยโกฮาม่าที่เหมาะกับรถของคุณ</p>
+						<button class="btn btn--ghost" type="button" data-tyre-search-open="car" data-i18n="findTyres">ค้นหายาง</button>
+					</div>
+				</article>
+			</div>
+			<div class="hero__controls container">
+				<button class="hero__nav hero__nav--prev" type="button" data-hero-prev aria-label="ก่อนหน้า">‹</button>
+				<div class="hero__dots" data-hero-dots>
+					<button type="button" class="hero__dot is-active" data-hero-dot="0"></button>
+					<button type="button" class="hero__dot" data-hero-dot="1"></button>
+					<button type="button" class="hero__dot" data-hero-dot="2"></button>
+				</div>
+				<button class="hero__nav hero__nav--next" type="button" data-hero-next aria-label="ถัดไป">›</button>
+			</div>
+		</section>
+
+		<section class="section seasons">
+			<div class="container">
+				<header class="section__header"><h2 class="section__title">ยางที่เหมาะกับทุกฤดูกาล</h2></header>
+				<div class="season-grid">
+					<a class="season-card" href="#" data-season-card>
+						<span class="season-card__media">
+							<img class="season-card__poster" src="https://www.yokohama.eu/wp-content/uploads/2025/08/448x660_summer-cover.png" alt="ยางฤดูร้อน" width="448" height="660" loading="lazy">
+							<video class="season-card__video" muted playsinline loop preload="none" controlslist="nodownload" aria-hidden="true">
+								<source src="https://www.yokohama.eu/wp-content/uploads/2025/08/448x660_summer-New.mp4" type="video/mp4">
+							</video>
+						</span>
+						<span class="season-card__content">
+							<span class="season-card__title">ยางฤดูร้อน</span>
+							<span class="season-card__text">ยึดเกาะดีขึ้นและควบคุมแม่นยำทั้งบนถนนเปียกและแห้ง</span>
+							<span class="season-card__cta">ดูเพิ่มเติม</span>
+						</span>
+					</a>
+					<a class="season-card" href="#" data-season-card>
+						<span class="season-card__media">
+							<img class="season-card__poster" src="https://www.yokohama.eu/wp-content/uploads/2025/08/448x660_winter-cover.png" alt="ยางฤดูหนาว" width="448" height="660" loading="lazy">
+							<video class="season-card__video" muted playsinline loop preload="none" controlslist="nodownload" aria-hidden="true">
+								<source src="https://www.yokohama.eu/wp-content/uploads/2025/07/448x660_winter-2.mp4" type="video/mp4">
+							</video>
+						</span>
+						<span class="season-card__content">
+							<span class="season-card__title">ยางฤดูหนาว</span>
+							<span class="season-card__text">ยึดเกาะมั่นใจบนหิมะ น้ำแข็ง และพื้นผิวเย็น</span>
+							<span class="season-card__cta">ดูเพิ่มเติม</span>
+						</span>
+					</a>
+					<a class="season-card" href="#" data-season-card>
+						<span class="season-card__media">
+							<img class="season-card__poster" src="https://www.yokohama.eu/wp-content/uploads/2025/08/448x660_all_season-cover.png" alt="ยางทุกฤดู" width="448" height="660" loading="lazy">
+							<video class="season-card__video" muted playsinline loop preload="none" controlslist="nodownload" aria-hidden="true">
+								<source src="https://www.yokohama.eu/wp-content/uploads/2025/07/448x660_all_season.mp4" type="video/mp4">
+							</video>
+						</span>
+						<span class="season-card__content">
+							<span class="season-card__title">ยางทุกฤดู</span>
+							<span class="season-card__text">สมรรถนะและความสะดวกสบายที่เชื่อถือได้ตลอดทั้งปี</span>
+							<span class="season-card__cta">ดูเพิ่มเติม</span>
+						</span>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="section families">
+			<div class="container">
+				<header class="section__header">
+					<h2 class="section__title">สำรวจไลน์อัปยางของเรา</h2>
+				</header>
+				<div class="family-list">
+					<article class="family-row">
+						<div class="family-row__content">
+							<p class="family-row__eyebrow">ตระกูลยาง</p>
+							<h3 class="family-row__name">ADVAN</h3>
+							<p class="family-row__text">สมรรถนะระดับสูงสำหรับผู้ขับที่ต้องการสิ่งที่ดีที่สุด</p>
+							<div class="family-row__actions">
+								<a class="btn btn--dark" href="preview-advan">ดูเพิ่มเติม</a>
+								<a class="btn btn--outline" href="preview-dealers">ค้นหาตัวแทนจำหน่าย</a>
+							</div>
+						</div>
+						<div class="family-row__media">
+							<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_ADVAN.png" alt="ADVAN" width="780" height="540" loading="lazy">
+						</div>
+					</article>
+					<article class="family-row family-row--reverse">
+						<div class="family-row__content">
+							<p class="family-row__eyebrow">ตระกูลยาง</p>
+							<h3 class="family-row__name">GEOLANDAR</h3>
+							<p class="family-row__text">ความทนทานเหนือระดับ ทั้งบนถนนและนอกถนน</p>
+							<div class="family-row__actions">
+								<a class="btn btn--dark" href="preview-geolandar">ดูเพิ่มเติม</a>
+								<a class="btn btn--outline" href="preview-dealers">ค้นหาตัวแทนจำหน่าย</a>
+							</div>
+						</div>
+						<div class="family-row__media">
+							<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_GEOLANDAR.png" alt="GEOLANDAR" width="780" height="540" loading="lazy">
+						</div>
+					</article>
+					<article class="family-row">
+						<div class="family-row__content">
+							<p class="family-row__eyebrow">ตระกูลยาง</p>
+							<h3 class="family-row__name">BLUEARTH</h3>
+							<p class="family-row__text">ความสะดวกสบายขั้นสูงสำหรับการขับขี่ในชีวิตประจำวัน</p>
+							<div class="family-row__actions">
+								<a class="btn btn--dark" href="preview-bluearth">ดูเพิ่มเติม</a>
+								<a class="btn btn--outline" href="preview-dealers">ค้นหาตัวแทนจำหน่าย</a>
+							</div>
+						</div>
+						<div class="family-row__media">
+							<img src="https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_BLUEARTHx1.png" alt="BLUEARTH" width="780" height="540" loading="lazy">
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section class="section featured">
+			<div class="container">
+				<header class="section__header section__header--row">
+					<div><h2 class="section__title">ผลิตภัณฑ์เด่น</h2></div>
+					<a class="text-link" href="preview-products">ดูยางทั้งหมด</a>
+				</header>
+				<div class="featured-slider" data-featured-slider data-featured-per-page="4">
+					<div class="featured-slider__viewport">
+						<div class="featured-slider__track" data-featured-track></div>
+					</div>
+					<div class="featured-slider__controls">
+						<div class="featured-slider__progress" aria-hidden="true"><span class="featured-slider__progress-bar" data-featured-progress></span></div>
+						<div class="featured-slider__nav">
+							<button type="button" class="featured-slider__btn" data-featured-prev aria-label="ก่อนหน้า">‹</button>
+							<button type="button" class="featured-slider__btn" data-featured-next aria-label="ถัดไป">›</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="project-cta" aria-labelledby="project-cta-title">
+			<div class="container">
+				<div class="project-cta__inner">
+					<h2 id="project-cta-title">
+						ค้นหาตัวแทนจำหน่าย
+						<span>โยโกฮาม่าใกล้คุณ</span>
+					</h2>
+					<a class="project-cta__button" href="#">
+						<span>ติดต่อเรา</span>
+						<span class="project-cta__icon" aria-hidden="true">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</span>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="section news">
+			<div class="container">
+				<header class="section__header section__header--row">
+					<div><h2 class="section__title">ข่าวล่าสุด</h2></div>
+					<a class="text-link" href="#">ข่าวทั้งหมด</a>
+				</header>
+				<div class="news-slider" data-news-slider>
+					<div class="news-slider__viewport">
+						<div class="news-slider__track" data-news-track>
+							<div class="news-slider__slide">
+								<div class="news-bento">
+									<article class="news-tile news-tile--feature">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://www.yokohama.eu/wp-content/uploads/2025/08/1368x698_YOKOHAMA-upwardly-revises-targets-in-its-medium-term-management-plan-YX2026-1536x784.png" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-10-09">9 ต.ค. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">โยโกฮาม่าขยายแพลตฟอร์มเทนนิสในเอเชีย พร้อมพันธมิตรใหม่</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+									<article class="news-tile">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://www.yokohama.eu/wp-content/uploads/2025/08/1368x698_YOKOHAMA-upwardly-revises-targets-in-its-medium-term-management-plan-YX2026-1-1536x784.png" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-09-17">17 ก.ย. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">โยโกฮาม่ายุโรปแต่งตั้งผู้บริหารใหม่สนับสนุนการเติบโต</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+									<article class="news-tile">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://www.yokohama.eu/wp-content/uploads/2026/06/BluEarth-AllSeason2_key-visual-1536x864.jpeg" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-06-28">28 มิ.ย. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">โยโกฮาม่าจับมือพันธมิตรเทนนิส ผสานสมรรถนะและการควบคุม</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+								</div>
+							</div>
+							<div class="news-slider__slide">
+								<div class="news-bento">
+									<article class="news-tile news-tile--feature">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://www.yokohama.eu/wp-content/uploads/2026/04/YOKOHAMA-and-MM_2-1536x864.jpg" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-04-24">24 เม.ย. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">ขยายความร่วมมือมอเตอร์สปอร์ตสู่ท้องถนน</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+									<article class="news-tile">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://www.yokohama.eu/wp-content/uploads/2026/03/BMW_M_Motorsport_M3_Touring_24h_Julian_Kroehl_317-1-1536x1024.jpg" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-03-12">12 มี.ค. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">มุ่งมั่นด้านความยั่งยืนในทุกภูมิภาค</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+									<article class="news-tile">
+										<a class="news-tile__media" href="#" tabindex="-1" aria-hidden="true"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80" alt="" loading="lazy"></a>
+										<div class="news-tile__body">
+											<p class="news-tile__meta"><time datetime="2026-02-05">5 ก.พ. 2026</time><span aria-hidden="true">|</span><span>ข่าวองค์กร</span></p>
+											<h3 class="news-tile__title"><a href="#">โยโกฮาม่าขยายไลน์อัปยางทุกฤดูทั่วเอเชีย</a></h3>
+											<a class="news-tile__cta" href="#">อ่านต่อ</a>
+										</div>
+									</article>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="news-slider__controls">
+						<div class="news-slider__progress" aria-hidden="true"><span class="news-slider__progress-bar" data-news-progress></span></div>
+						<div class="news-slider__nav">
+							<button type="button" class="news-slider__btn" data-news-prev aria-label="ก่อนหน้า">‹</button>
+							<button type="button" class="news-slider__btn" data-news-next aria-label="ถัดไป">›</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="container site-footer__grid">
+			<div class="site-footer__brand">
+				<a class="site-logo site-logo--footer" href="preview-home">
+					<img class="site-logo__img" src="logo/logo.png" alt="Yokohama" width="180" height="40" decoding="async">
+				</a>
+				<p class="site-footer__tagline">ออกแบบมาเพื่อสมรรถนะ ผ่านการพิสูจน์บนท้องถนน</p>
+			</div>
+			<div class="site-footer__col"><h2 class="site-footer__heading">สำรวจ</h2><ul class="footer-nav"><li><a href="#">ยางรถยนต์</a></li><li><a href="#">ตัวแทนจำหน่าย</a></li><li><a href="preview-about" data-i18n="navAbout">เกี่ยวกับเรา</a></li></ul></div>
+			<div class="site-footer__col"><h2 class="site-footer__heading">ติดต่อ</h2><ul class="footer-contact"><li>โยโกฮาม่า เอเชีย</li><li><a href="mailto:contact@yokohama.asia">contact@yokohama.asia</a></li></ul></div>
+			<div class="site-footer__col">
+				<h2 class="site-footer__heading">เชื่อมต่อ</h2>
+				<ul class="footer-social">
+					<li><a class="footer-social__link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M14 8.2h2.1V5H14c-2.1 0-3.5 1.4-3.5 3.6V11H8.2v3.2h2.3V22h3.2v-7.8h2.4l.5-3.2h-2.9V9c0-.6.3-.8.9-.8z"/></svg></a></li>
+					<li><a class="footer-social__link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 5 12 5 12 5s-6 0-7.7.3A2.7 2.7 0 0 0 2.4 7.2 28.2 28.2 0 0 0 2 12a28.2 28.2 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9C6 19 12 19 12 19s6 0 7.7-.3a2.7 2.7 0 0 0 1.9-1.9A28.2 28.2 0 0 0 22 12a28.2 28.2 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg></a></li>
+					<li><a class="footer-social__link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zm6.1-8.2a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.4c-1.6 0-1.8 0-2.5.1-.7 0-1.1.1-1.5.3-.4.2-.8.4-1.1.7-.3.3-.5.7-.7 1.1-.2.4-.3.8-.3 1.5 0 .7-.1.9-.1 2.5s0 1.8.1 2.5c0 .7.1 1.1.3 1.5.2.4.4.8.7 1.1.3.3.7.5 1.1.7.4.2.8.3 1.5.3.7 0 .9.1 2.5.1s1.8 0 2.5-.1c.7 0 1.1-.1 1.5-.3.4-.2.8-.4 1.1-.7.3-.3.5-.7.7-1.1.2-.4.3-.8.3-1.5 0-.7.1-.9.1-2.5s0-1.8-.1-2.5c0-.7-.1-1.1-.3-1.5a3 3 0 0 0-.7-1.1 3 3 0 0 0-1.1-.7c-.4-.2-.8-.3-1.5-.3-.7 0-.9-.1-2.5-.1zm0 1.5c1.6 0 1.8 0 2.4.1.6 0 .9.1 1.1.2.3.1.5.2.7.4.2.2.3.4.4.7.1.2.2.5.2 1.1 0 .6.1.8.1 2.4s0 1.8-.1 2.4c0 .6-.1.9-.2 1.1-.1.3-.2.5-.4.7-.2.2-.4.3-.7.4-.2.1-.5.2-1.1.2-.6 0-.8.1-2.4.1s-1.8 0-2.4-.1c-.6 0-.9-.1-1.1-.2a1.8 1.8 0 0 1-.7-.4 1.8 1.8 0 0 1-.4-.7c-.1-.2-.2-.5-.2-1.1 0-.6-.1-.8-.1-2.4s0-1.8.1-2.4c0-.6.1-.9.2-1.1.1-.3.2-.5.4-.7.2-.2.4-.3.7-.4.2-.1.5-.2 1.1-.2.6 0 .8-.1 2.4-.1z"/></svg></a></li>
+					<li><a class="footer-social__link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.3 9.3H3.5V20h2.8V9.3zM4.9 4A1.6 1.6 0 1 0 5 7.2 1.6 1.6 0 0 0 4.9 4zM20.5 13.3c0-2.7-1.4-4.4-3.9-4.4a3.4 3.4 0 0 0-3 1.6V9.3H10.8c0 .5 0 10.7 0 10.7h2.8v-6c0-.3 0-.7.1-1 .3-.7.9-1.5 2-1.5 1.4 0 2 1.1 2 2.7V20h2.8v-6.7z"/></svg></a></li>
+				</ul>
+			</div>
+		</div>
+		<div class="site-footer__bottom">
+			<div class="container site-footer__bottom-inner">
+				<p class="site-footer__copy">&copy; 2026 The Yokohama Rubber Co., Ltd. สงวนลิขสิทธิ์</p>
+				<nav class="footer-legal" aria-label="กฎหมาย">
+					<a href="#">นโยบายความเป็นส่วนตัว</a>
+					<a href="#">ข้อกำหนดและเงื่อนไข</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<div id="fixed-banner" class="finder-bar" data-finder-bar>
+		<div class="finder-bar__inner">
+			<p class="finder-bar__label">ค้นหายางสำหรับรถของคุณ</p>
+			<div class="finder-bar__actions">
+				<button class="finder-bar__btn" type="button" data-tyre-search-open="car">ค้นหาตามรุ่นรถ</button>
+				<button class="finder-bar__btn" type="button" data-tyre-search-open="size">ค้นหาตามขนาดยาง</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="site-search-modal" class="site-search-modal" data-site-search-modal hidden>
+	<div class="site-search-modal__backdrop" data-site-search-close></div>
+	<div class="site-search-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-modal-title" tabindex="-1">
+		<button type="button" class="site-search-modal__close" data-site-search-close aria-label="ปิด"><span aria-hidden="true">&times;</span></button>
+		<p id="site-search-modal-title" class="site-search-modal__title">ค้นหา</p>
+		<form class="site-search site-search--modal" data-site-search action="preview-search" method="get" role="search">
+			<label class="screen-reader-text">ค้นหา</label>
+			<input class="site-search__input" type="search" name="q" placeholder="ค้นหายาง, บทความ, ตัวแทนจำหน่าย" autocomplete="off" data-site-search-input>
+			<button class="site-search__submit" type="submit" data-i18n-aria="searchAria" aria-label="ค้นหา">
+				<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+			</button>
+		</form>
+		<p class="site-search-modal__hint">พิมพ์แล้วกด Enter เพื่อดูผลลัพธ์ที่เกี่ยวข้อง</p>
+	</div>
+</div>
+	<div class="tyre-search" data-tyre-search hidden>
+		<div class="tyre-search__backdrop" data-tyre-search-close></div>
+		<aside class="tyre-search__panel" role="dialog" aria-modal="true" aria-labelledby="tyre-search-title">
+			<div class="tyre-search__top">
+				<button class="tyre-search__back" type="button" data-tyre-back hidden>
+					<span aria-hidden="true">←</span> กลับ
+				</button>
+				<p class="tyre-search__step" data-tyre-step-label>ขั้นตอนที่ 1 จาก 5</p>
+				<button class="tyre-search__close" type="button" data-tyre-search-close aria-label="ปิด">&times;</button>
+			</div>
+			<form class="tyre-search__keyword site-search site-search--panel" data-site-search action="preview-search" method="get" role="search">
+				<label class="screen-reader-text">ค้นหาทั้งเว็บไซต์</label>
+				<input class="site-search__input" type="search" name="q" placeholder="พิมพ์คำค้นหา แล้วกด Enter" autocomplete="off">
+				<button class="site-search__submit" type="submit" data-i18n-aria="searchAria" aria-label="ค้นหา">
+					<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+				</button>
+			</form>
+			<div class="tyre-search__tabs" role="tablist">
+				<button class="tyre-search__tab is-active" type="button" role="tab" aria-selected="true" data-search-tab="car">ตามรุ่นรถ</button>
+				<button class="tyre-search__tab" type="button" role="tab" aria-selected="false" data-search-tab="size">ตามขนาดยาง</button>
+			</div>
+			<div class="tyre-search__body" data-tyre-body>
+				<h2 id="tyre-search-title" class="tyre-search__title" data-tyre-title>ยี่ห้อรถ</h2>
+				<p class="tyre-search__help" data-tyre-help>
+					เลือกยี่ห้อรถของคุณ
+					<button class="linkish" type="button" data-instructions-open>ดูคำแนะนำ</button>
+				</p>
+				<div class="tyre-search__selected" data-tyre-selected hidden></div>
+				<label class="tyre-search__filter">
+					<span class="screen-reader-text" data-tyre-filter-label>ค้นหาตามยี่ห้อรถ</span>
+					<svg class="tyre-search__filter-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+					<input type="search" data-tyre-filter placeholder="ค้นหาตามยี่ห้อรถ">
+				</label>
+				<ul class="tyre-search__list" data-tyre-options></ul>
+			</div>
+			<div class="tyre-search__instructions" data-instructions hidden>
+				<button type="button" class="tyre-search__instructions-close" data-instructions-close>&times;</button>
+				<div data-instructions-car>
+					<h3>วิธีค้นหาตามรุ่นรถ</h3>
+					<p>เลือกทีละขั้นตอน: ยี่ห้อ → รุ่น → รุ่นย่อย → ปีผลิต → ขนาดยางที่รองรับ</p>
+				</div>
+				<div data-instructions-size hidden>
+					<h3>วิธีอ่านขนาดยาง</h3>
+					<p>ยางทุกเส้นมีเครื่องหมายด้านข้างระบุความกว้าง อัตราส่วน และเส้นผ่านศูนย์กลางกระทะล้อ</p>
+				</div>
+			</div>
+		</aside>
+	</div>
+</div>
+<script src="yokohama-asia/assets/js/site-context.js"></script>
+<script src="yokohama-asia/assets/js/ui-i18n.js"></script>
+<script src="yokohama-asia/assets/js/lineup-catalog.js"></script>
+<script src="yokohama-asia/assets/js/main.js"></script>
+</body>
+</html>
