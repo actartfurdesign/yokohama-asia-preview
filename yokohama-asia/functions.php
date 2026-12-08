@@ -134,6 +134,11 @@ function yokohama_asia_assets(): void {
 		'ajaxUrl'             => admin_url('admin-ajax.php'),
 		'market'              => yokohama_asia_current_lang(),
 		'productUrlTemplate'  => home_url('/product-detail/?id=%id%'),
+		'googleMaps'          => array(
+			'apiKey' => defined('YOKOHAMA_GOOGLE_MAPS_API_KEY')
+				? (string) YOKOHAMA_GOOGLE_MAPS_API_KEY
+				: (string) get_theme_mod('yokohama_google_maps_api_key', ''),
+		),
 		'i18n'                => array(
 			'stepOf' => __('ขั้นตอนที่ %1$s จาก %2$s', 'yokohama-asia'),
 		),
@@ -219,9 +224,22 @@ function yokohama_asia_assets(): void {
 
 	if (is_page_template('page-templates/about.php')) {
 		wp_enqueue_style(
+			'yokohama-asia-leaflet',
+			'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+			array(),
+			'1.9.4'
+		);
+		wp_enqueue_script(
+			'yokohama-asia-leaflet',
+			'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+			array(),
+			'1.9.4',
+			true
+		);
+		wp_enqueue_style(
 			'yokohama-asia-about',
 			YOKOHAMA_ASIA_URI . '/assets/css/about.css',
-			array('yokohama-asia-main'),
+			array('yokohama-asia-main', 'yokohama-asia-leaflet'),
 			YOKOHAMA_ASIA_VERSION
 		);
 		wp_enqueue_script(
@@ -234,7 +252,7 @@ function yokohama_asia_assets(): void {
 		wp_enqueue_script(
 			'yokohama-asia-about',
 			YOKOHAMA_ASIA_URI . '/assets/js/about.js',
-			array('yokohama-asia-site-context', 'yokohama-asia-main', 'yokohama-asia-about-data'),
+			array('yokohama-asia-site-context', 'yokohama-asia-main', 'yokohama-asia-about-data', 'yokohama-asia-leaflet'),
 			YOKOHAMA_ASIA_VERSION,
 			true
 		);

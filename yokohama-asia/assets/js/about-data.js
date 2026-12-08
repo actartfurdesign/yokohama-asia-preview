@@ -124,8 +124,8 @@
 		locations: [
 			{
 				id: 'jp',
-				x: 78,
-				y: 28,
+				lat: 35.6762,
+				lng: 139.6503,
 				url: 'https://www.yokohama.com/',
 				i18n: {
 					th: { name: 'ญี่ปุ่น', city: 'โตเกียว — สำนักงานใหญ่' },
@@ -135,8 +135,8 @@
 			},
 			{
 				id: 'th',
-				x: 58,
-				y: 58,
+				lat: 13.7563,
+				lng: 100.5018,
 				url: 'https://www.yokohama-asia.com/',
 				i18n: {
 					th: { name: 'ไทย', city: 'กรุงเทพฯ — Country Site' },
@@ -146,8 +146,8 @@
 			},
 			{
 				id: 'vn',
-				x: 62,
-				y: 52,
+				lat: 21.0285,
+				lng: 105.8542,
 				url: 'https://www.yokohama.vn/',
 				i18n: {
 					th: { name: 'เวียดนาม', city: 'ฮานอย / โฮจิมินห์' },
@@ -157,8 +157,8 @@
 			},
 			{
 				id: 'ph',
-				x: 72,
-				y: 56,
+				lat: 14.5995,
+				lng: 120.9842,
 				url: 'https://www.yokohama.com.ph/',
 				i18n: {
 					th: { name: 'ฟิลิปปินส์', city: 'มะนิลา' },
@@ -168,8 +168,8 @@
 			},
 			{
 				id: 'my',
-				x: 60,
-				y: 66,
+				lat: 3.139,
+				lng: 101.6869,
 				url: 'https://www.yokohama.com.my/',
 				i18n: {
 					th: { name: 'มาเลเซีย', city: 'กัวลาลัมเปอร์' },

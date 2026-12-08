@@ -258,16 +258,31 @@
 		partnersTrack.innerHTML = logos + logos;
 	}
 
-	/* Locations map */
-	const mapPins = root.querySelector('[data-location-pins]');
+	/* Locations — Leaflet (free) or Google Maps (optional key) */
+	const mapCanvas = root.querySelector('[data-about-gmap]');
+	const locationChips = root.querySelector('[data-location-chips]');
 	const locationPanel = root.querySelector('[data-location-panel]');
-	if (mapPins && Array.isArray(data.locations)) {
-		mapPins.innerHTML = data.locations
-			.map((item) => {
-				const text = localeCopy(item);
-				return `<a class="about-map__pin" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="left:${item.x}%;top:${item.y}%" data-location-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(text.name)}"><span></span></a>`;
-			})
-			.join('');
+	const locations = Array.isArray(data.locations) ? data.locations : [];
+
+	if (mapCanvas && locations.length) {
+		const mapsConfig = (window.yokohamaAsia && window.yokohamaAsia.googleMaps) || {};
+		const mapsKey =
+			mapsConfig.apiKey ||
+			root.getAttribute('data-google-maps-key') ||
+			new URLSearchParams(window.location.search).get('mapsKey') ||
+			'';
+
+		let activeId = locations[0].id;
+		let gmap = null;
+		let leafletMap = null;
+		let leafletMarkers = {};
+		let embedFrame = null;
+
+		const mapsPlaceUrl = (item) =>
+			`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.lat},${item.lng}`)}`;
+
+		const embedUrl = (item, zoom = 6) =>
+			`https://maps.google.com/maps?q=${encodeURIComponent(`${item.lat},${item.lng}`)}&z=${zoom}&hl=${encodeURIComponent(contentLang)}&output=embed`;
 
 		const renderPanel = (item) => {
 			if (!locationPanel || !item) return;
@@ -275,22 +290,176 @@
 			locationPanel.innerHTML = `
 				<p class="about-map__country">${escapeHtml(text.name)}</p>
 				<p class="about-map__city">${escapeHtml(text.city)}</p>
-				<a class="btn btn--primary btn--small" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.visitSite)}</a>`;
+				<div class="about-map__panel-actions">
+					<a class="btn btn--primary btn--small" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.visitSite)}</a>
+					<a class="btn btn--outline btn--small" href="${escapeHtml(mapsPlaceUrl(item))}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+				</div>`;
 		};
-		renderPanel(data.locations[0]);
 
-		mapPins.addEventListener('mouseover', (event) => {
-			const pin = event.target.closest('[data-location-id]');
-			if (!pin) return;
-			const item = data.locations.find((loc) => loc.id === pin.getAttribute('data-location-id'));
+		const setActiveChip = (id) => {
+			activeId = id;
+			if (!locationChips) return;
+			locationChips.querySelectorAll('[data-location-id]').forEach((chip) => {
+				chip.classList.toggle('is-active', chip.getAttribute('data-location-id') === id);
+			});
+		};
+
+		const selectLocation = (item, { pan = true } = {}) => {
+			if (!item) return;
+			setActiveChip(item.id);
 			renderPanel(item);
-		});
-		mapPins.addEventListener('focusin', (event) => {
-			const pin = event.target.closest('[data-location-id]');
-			if (!pin) return;
-			const item = data.locations.find((loc) => loc.id === pin.getAttribute('data-location-id'));
-			renderPanel(item);
-		});
+
+			if (gmap && pan) {
+				gmap.panTo({ lat: item.lat, lng: item.lng });
+				gmap.setZoom(6);
+			}
+
+			if (leafletMap && pan) {
+				leafletMap.setView([item.lat, item.lng], 6, { animate: true });
+				const marker = leafletMarkers[item.id];
+				if (marker && marker.openPopup) marker.openPopup();
+			}
+
+			if (embedFrame) {
+				embedFrame.src = embedUrl(item, 6);
+			}
+		};
+
+		if (locationChips) {
+			locationChips.innerHTML = locations
+				.map((item) => {
+					const text = localeCopy(item);
+					return `<button type="button" class="about-map__chip" data-location-id="${escapeHtml(item.id)}">${escapeHtml(text.name)}</button>`;
+				})
+				.join('');
+
+			locationChips.addEventListener('click', (event) => {
+				const chip = event.target.closest('[data-location-id]');
+				if (!chip) return;
+				const item = locations.find((loc) => loc.id === chip.getAttribute('data-location-id'));
+				selectLocation(item);
+			});
+		}
+
+		const loadGoogleMapsApi = (key) =>
+			new Promise((resolve, reject) => {
+				if (window.google && window.google.maps) {
+					resolve(window.google.maps);
+					return;
+				}
+				const callbackName = `__yaAboutGmapInit_${Date.now()}`;
+				window[callbackName] = () => {
+					resolve(window.google.maps);
+					try {
+						delete window[callbackName];
+					} catch (err) {
+						window[callbackName] = undefined;
+					}
+				};
+				const script = document.createElement('script');
+				script.async = true;
+				script.defer = true;
+				script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=${callbackName}`;
+				script.onerror = () => reject(new Error('Google Maps failed to load'));
+				document.head.appendChild(script);
+			});
+
+		const initGoogleMap = (maps) => {
+			const bounds = new maps.LatLngBounds();
+			gmap = new maps.Map(mapCanvas, {
+				center: { lat: locations[0].lat, lng: locations[0].lng },
+				zoom: 4,
+				mapTypeControl: false,
+				streetViewControl: false,
+				fullscreenControl: true,
+				gestureHandling: 'cooperative',
+			});
+
+			locations.forEach((item) => {
+				const text = localeCopy(item);
+				const position = { lat: item.lat, lng: item.lng };
+				bounds.extend(position);
+				const marker = new maps.Marker({
+					map: gmap,
+					position,
+					title: text.name,
+					icon: {
+						path: maps.SymbolPath.CIRCLE,
+						scale: 9,
+						fillColor: '#c8102e',
+						fillOpacity: 1,
+						strokeColor: '#ffffff',
+						strokeWeight: 2,
+					},
+				});
+				marker.addListener('click', () => selectLocation(item, { pan: true }));
+			});
+
+			gmap.fitBounds(bounds, 48);
+			selectLocation(locations[0], { pan: false });
+		};
+
+		const initLeafletMap = () => {
+			if (typeof window.L === 'undefined') return false;
+
+			mapCanvas.innerHTML = '';
+			leafletMap = window.L.map(mapCanvas, {
+				scrollWheelZoom: false,
+			}).setView([locations[0].lat, locations[0].lng], 4);
+
+			window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '&copy; OpenStreetMap',
+				maxZoom: 19,
+			}).addTo(leafletMap);
+
+			const bounds = [];
+			leafletMarkers = {};
+			locations.forEach((item) => {
+				const text = localeCopy(item);
+				const marker = window.L.circleMarker([item.lat, item.lng], {
+					radius: 9,
+					color: '#ffffff',
+					weight: 2,
+					fillColor: '#c8102e',
+					fillOpacity: 1,
+				});
+				marker.bindPopup(`<strong>${escapeHtml(text.name)}</strong><br>${escapeHtml(text.city)}`);
+				marker.on('click', () => selectLocation(item, { pan: true }));
+				marker.addTo(leafletMap);
+				leafletMarkers[item.id] = marker;
+				bounds.push([item.lat, item.lng]);
+			});
+
+			if (bounds.length > 1) {
+				leafletMap.fitBounds(bounds, { padding: [48, 48], maxZoom: 5 });
+			}
+			window.setTimeout(() => leafletMap.invalidateSize(), 80);
+			selectLocation(locations[0], { pan: false });
+			return true;
+		};
+
+		const initEmbedMap = () => {
+			mapCanvas.innerHTML = '';
+			embedFrame = document.createElement('iframe');
+			embedFrame.className = 'about-map__frame';
+			embedFrame.title = 'Google Maps';
+			embedFrame.loading = 'lazy';
+			embedFrame.referrerPolicy = 'no-referrer-when-downgrade';
+			embedFrame.allowFullscreen = true;
+			embedFrame.src = embedUrl(locations[0], 4);
+			mapCanvas.appendChild(embedFrame);
+			selectLocation(locations[0], { pan: false });
+		};
+
+		if (mapsKey) {
+			loadGoogleMapsApi(mapsKey)
+				.then(initGoogleMap)
+				.catch(() => {
+					if (!initLeafletMap()) initEmbedMap();
+				});
+		} else if (!initLeafletMap()) {
+			initEmbedMap();
+		}
 	}
 
 	/* IG moments */
