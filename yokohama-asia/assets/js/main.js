@@ -22,6 +22,20 @@
 	window.addEventListener('scroll', onScrollHeader, { passive: true });
 	onScrollHeader();
 
+	/* Go to top */
+	const goTop = document.querySelector('[data-go-top]');
+	const updateGoTop = () => {
+		if (!goTop) return;
+		const show = window.scrollY > 420;
+		goTop.classList.toggle('is-visible', show);
+		goTop.hidden = !show;
+	};
+	goTop?.addEventListener('click', () => {
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	});
+	window.addEventListener('scroll', updateGoTop, { passive: true });
+	updateGoTop();
+
 	/* Mobile nav */
 	const navToggle = document.querySelector('[data-nav-toggle]');
 	const primaryNav = document.querySelector('[data-primary-nav]');
@@ -79,9 +93,9 @@
 		mega.addEventListener('mouseleave', scheduleCloseMega);
 
 		trigger.addEventListener('click', (event) => {
+			event.preventDefault();
 			const isNarrow = window.matchMedia('(max-width: 980px)').matches;
 			if (!isNarrow) return;
-			event.preventDefault();
 			window.clearTimeout(closeTimer);
 			const open = !item.classList.contains('is-open');
 			closeMegaMenus(item);
@@ -97,6 +111,21 @@
 
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape') closeMegaMenus();
+	});
+
+	/* About parent: submenu only — never navigate to /about/ */
+	primaryNav?.querySelectorAll('.menu-item-has-children:not(.menu-item--mega) > a').forEach((link) => {
+		const href = (link.getAttribute('href') || '').replace(/\/$/, '');
+		const label = link.textContent?.trim() || '';
+		const isAboutParent =
+			link.getAttribute('href') === '#' ||
+			/\/about$/i.test(href) ||
+			label === 'เกี่ยวกับเรา' ||
+			/^About( Us)?$/i.test(label);
+		if (!isAboutParent) return;
+		link.addEventListener('click', (event) => {
+			event.preventDefault();
+		});
 	});
 
 	/* Language dropdown */
@@ -155,16 +184,17 @@
 			const code = (option.getAttribute('data-lang-code') || '').toLowerCase();
 			const isPreviewSwap = !href || href === '#' || href.startsWith('#') || href.includes('preview-');
 
+			try {
+				localStorage.setItem('yaMarket', code || 'th');
+				document.cookie = `yaMarket=${encodeURIComponent(code || 'th')};path=/;max-age=${60 * 60 * 24 * 365};SameSite=Lax`;
+			} catch (error) {
+				/* ignore */
+			}
+
 			if (isPreviewSwap) {
 				event.preventDefault();
 				setCurrentLang(option);
 				closeLang();
-
-				try {
-					localStorage.setItem('yaMarket', code || 'th');
-				} catch (error) {
-					/* ignore */
-				}
 
 				const next = new URL(window.location.href);
 				if (!code || code === 'th') next.searchParams.delete('market');
@@ -211,7 +241,8 @@
 		let index = 0;
 		let timer = 0;
 		let paused = false;
-		let ytPlayer = null;
+		let userPaused = false; // visitor clicked the video to pause it
+		const ytPlayers = new Map(); // slide index -> ready YT.Player
 
 		const isVideoSlide = (i = index) =>
 			Boolean(slides[i]?.classList.contains('hero__slide--video'));
@@ -224,6 +255,7 @@
 		};
 
 		const playVideoFromStart = () => {
+			const ytPlayer = ytPlayers.get(index);
 			if (!ytPlayer || typeof ytPlayer.seekTo !== 'function') return;
 			try {
 				ytPlayer.seekTo(0, true);
@@ -233,16 +265,19 @@
 			}
 		};
 
-		const pauseVideo = () => {
-			if (!ytPlayer || typeof ytPlayer.pauseVideo !== 'function') return;
-			try {
-				ytPlayer.pauseVideo();
-			} catch (error) {
-				/* ignore */
-			}
+		const pauseInactiveVideos = () => {
+			ytPlayers.forEach((player, i) => {
+				if (i === index || typeof player.pauseVideo !== 'function') return;
+				try {
+					player.pauseVideo();
+				} catch (error) {
+					/* ignore */
+				}
+			});
 		};
 
 		const ensureVideoPlaying = (fromStart) => {
+			const ytPlayer = ytPlayers.get(index);
 			if (!ytPlayer) return;
 			try {
 				if (fromStart) {
@@ -263,7 +298,7 @@
 
 		const schedule = (opts = {}) => {
 			stop();
-			if (paused || !slides.length) return;
+			if (paused || userPaused || !slides.length) return;
 
 			if (isVideoSlide()) {
 				ensureVideoPlaying(Boolean(opts.restartVideo));
@@ -272,16 +307,62 @@
 				return;
 			}
 
-			pauseVideo();
+			pauseInactiveVideos();
 			timer = window.setTimeout(() => goTo(index + 1), IMAGE_MS);
 		};
+
+		/* Video slides: click anywhere to pause, click again to resume */
+		const toggleLabels = {
+			th: { pause: 'หยุดวิดีโอชั่วคราว', play: 'เล่นวิดีโอต่อ' },
+			en: { pause: 'Pause video', play: 'Play video' },
+			vn: { pause: 'Tạm dừng video', play: 'Phát tiếp video' },
+		};
+		const toggleCopy = toggleLabels[window.yokohamaSite?.contentLang || 'th'] || toggleLabels.en;
+		const toggles = [];
+
+		const setUserPaused = (value) => {
+			userPaused = value;
+			toggles.forEach((button) => {
+				button.classList.toggle('is-paused', value);
+				button.setAttribute('aria-label', value ? toggleCopy.play : toggleCopy.pause);
+			});
+		};
+
+		const toggleVideo = () => {
+			setUserPaused(!userPaused);
+			const mp4 = slides[index].querySelector('video');
+			const player = ytPlayers.get(index);
+			if (userPaused) {
+				stop();
+				mp4?.pause();
+				player?.pauseVideo();
+			} else {
+				mp4?.play().catch(() => {});
+				player?.playVideo();
+				schedule();
+			}
+		};
+
+		slides.forEach((slide) => {
+			if (!slide.querySelector('.hero__media--video')) return;
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'hero__toggle';
+			button.innerHTML = '<span class="hero__toggle-icon" aria-hidden="true"></span>';
+			button.addEventListener('click', toggleVideo);
+			slide.appendChild(button);
+			toggles.push(button);
+		});
+		setUserPaused(false);
 
 		const goTo = (next) => {
 			const prev = index;
 			index = (next + slides.length) % slides.length;
 			slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
 			dots.forEach((dot, i) => dot.classList.toggle('is-active', i === index));
-			if (!isVideoSlide()) pauseVideo();
+			pauseInactiveVideos();
+			setUserPaused(false);
+			slides[index].querySelector('video')?.play().catch(() => {});
 			schedule({ restartVideo: isVideoSlide() && prev !== index });
 		};
 
@@ -310,30 +391,50 @@
 			});
 		});
 
-		hero.addEventListener('mouseenter', pauseAuto);
-		hero.addEventListener('mouseleave', start);
+		/* Hover pauses auto-advance for a real mouse only, not for taps */
+		hero.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'mouse') pauseAuto();
+		});
+		hero.addEventListener('pointerleave', (event) => {
+			if (event.pointerType === 'mouse') start();
+		});
 
-		const ytIframe = hero.querySelector('#ya-hero-yt, .hero__media--video iframe');
+		const ytSlides = slides
+			.map((slide, i) => ({ i, iframe: slide.querySelector('.hero__media--video iframe') }))
+			.filter((item) => item.iframe);
+
 		const bindYouTube = () => {
-			if (!ytIframe || !window.YT || typeof window.YT.Player !== 'function') return;
-			if (!ytIframe.id) ytIframe.id = 'ya-hero-yt';
+			if (!window.YT || typeof window.YT.Player !== 'function') return;
 
-			ytPlayer = new window.YT.Player(ytIframe.id, {
-				events: {
-					onReady: () => {
-						if (!paused && isVideoSlide()) playVideoFromStart();
+			ytSlides.forEach(({ i, iframe }) => {
+				iframe.id = `ya-hero-yt-${i}`; // each player needs a unique id
+				const player = new window.YT.Player(iframe.id, {
+					events: {
+						onReady: () => {
+							ytPlayers.set(i, player);
+							if (i !== index || userPaused) player.pauseVideo();
+							else if (!paused) playVideoFromStart();
+						},
+						onStateChange: (event) => {
+							if (i !== index) {
+								if (event.data === window.YT.PlayerState.PLAYING) player.pauseVideo();
+								return;
+							}
+							if (userPaused) {
+								if (event.data === window.YT.PlayerState.PLAYING) player.pauseVideo();
+								return;
+							}
+							if (event.data !== window.YT.PlayerState.ENDED) return;
+							/* The iframe ignores clicks, so never stay on YouTube's replay screen */
+							if (paused) playVideoFromStart();
+							else goTo(index + 1);
+						},
 					},
-					onStateChange: (event) => {
-						if (paused) return;
-						if (event.data === window.YT.PlayerState.ENDED && isVideoSlide()) {
-							goTo(index + 1);
-						}
-					},
-				},
+				});
 			});
 		};
 
-		if (ytIframe) {
+		if (ytSlides.length) {
 			const queue = window.__yaOnYouTubeReady || (window.__yaOnYouTubeReady = []);
 			queue.push(bindYouTube);
 
@@ -357,10 +458,13 @@
 		start();
 	}
 
-	/* Featured products — pull from lineup catalog, 4 cards per slide */
+	/* Featured products — pull from lineup catalog when not rendered by WP CPT */
 	const renderFeaturedFromCatalog = (root) => {
 		const track = root.querySelector('[data-featured-track]');
 		if (!track) return;
+		if (root.getAttribute('data-featured-from-wp') === '1' || track.querySelector('.featured-slider__slide')) {
+			return;
+		}
 
 		const site = window.yokohamaSite || { market: 'th', contentLang: 'th' };
 		const market = site.market || 'th';
@@ -488,23 +592,41 @@
 		});
 	}
 
-	/* Season cards — play muted video on hover */
+	/* Season cards — play muted video / YouTube on hover */
 	document.querySelectorAll('[data-season-card]').forEach((card) => {
-		const video = card.querySelector('.season-card__video');
-		if (!video) return;
+		const media = card.querySelector('.season-card__video');
+		if (!media) return;
+
+		const isYoutube = media.classList.contains('season-card__video--youtube');
+		const youtubeId = media.getAttribute('data-youtube-id') || '';
 
 		const playVideo = () => {
 			card.classList.add('is-playing');
-			const playPromise = video.play();
-			if (playPromise && typeof playPromise.catch === 'function') {
-				playPromise.catch(() => {});
+			if (isYoutube && youtubeId) {
+				const src = `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(youtubeId)}`;
+				if (media.getAttribute('src') !== src) {
+					media.setAttribute('src', src);
+				}
+				return;
+			}
+			if (typeof media.play === 'function') {
+				const playPromise = media.play();
+				if (playPromise && typeof playPromise.catch === 'function') {
+					playPromise.catch(() => {});
+				}
 			}
 		};
 
 		const stopVideo = () => {
 			card.classList.remove('is-playing');
-			video.pause();
-			video.currentTime = 0;
+			if (isYoutube) {
+				media.removeAttribute('src');
+				return;
+			}
+			if (typeof media.pause === 'function') {
+				media.pause();
+				media.currentTime = 0;
+			}
 		};
 
 		card.addEventListener('mouseenter', playVideo);
@@ -517,18 +639,31 @@
 		});
 	});
 
-	/* Fixed finder bar — hide while scrolling, show after idle (yokohama.eu) */
+	/* Fixed finder bar — hide on scroll down, show on scroll up */
 	const finderBar = document.querySelector('[data-finder-bar]');
 	if (finderBar) {
-		let scrollTimeout;
+		let lastY = window.scrollY || 0;
+		let ticking = false;
+		const syncFinderBar = () => {
+			const y = window.scrollY || 0;
+			const delta = y - lastY;
+			if (y <= 8) {
+				finderBar.classList.remove('is-hidden');
+			} else if (delta > 4) {
+				finderBar.classList.add('is-hidden');
+			} else if (delta < -4) {
+				finderBar.classList.remove('is-hidden');
+			}
+			lastY = y;
+			ticking = false;
+		};
 		window.addEventListener(
 			'scroll',
 			() => {
-				finderBar.classList.add('is-hidden');
-				window.clearTimeout(scrollTimeout);
-				scrollTimeout = window.setTimeout(() => {
-					finderBar.classList.remove('is-hidden');
-				}, 250);
+				if (!ticking) {
+					ticking = true;
+					window.requestAnimationFrame(syncFinderBar);
+				}
 			},
 			{ passive: true }
 		);
@@ -551,101 +686,25 @@
 	const instructionsCar = document.querySelector('[data-instructions-car]');
 	const instructionsSize = document.querySelector('[data-instructions-size]');
 
-	const carTree = {
-		TOYOTA: {
-			CAMRY: {
-				'CAMRY 2.5 HEV': { '2022': ['215/55R17', '235/45R18'], '2023': ['215/55R17', '235/45R18'], '2024': ['215/55R17', '235/45R18'] },
-				'CAMRY 2.0G': { '2021': ['215/55R17'], '2022': ['215/55R17'] },
-			},
-			FORTUNER: {
-				'FORTUNER 2.8': { '2021': ['265/60R18', '265/65R17'], '2022': ['265/60R18'], '2023': ['265/60R18'] },
-				'FORTUNER 2.4': { '2020': ['265/65R17'], '2021': ['265/65R17'] },
-			},
-			YARIS: {
-				'YARIS 1.2': { '2020': ['185/60R15'], '2021': ['185/60R15'], '2022': ['185/60R15'] },
-				'YARIS ATIV': { '2022': ['185/55R16'], '2023': ['185/55R16'], '2024': ['185/55R16'] },
-			},
-		},
-		HONDA: {
-			CIVIC: {
-				'CIVIC RS': { '2022': ['235/40R18'], '2023': ['235/40R18'], '2024': ['235/40R18'] },
-				'CIVIC EL': { '2021': ['215/50R17'], '2022': ['215/50R17'] },
-			},
-			'CR-V': {
-				'CR-V 1.5 TURBO': { '2021': ['235/60R18'], '2022': ['235/60R18'], '2023': ['235/60R18'] },
-				'CR-V EHEV': { '2023': ['235/60R18'], '2024': ['235/60R18'] },
-			},
-			CITY: {
-				'CITY 1.0 TURBO': { '2021': ['185/55R16'], '2022': ['185/55R16'], '2023': ['185/55R16'] },
-			},
-		},
-		ISUZU: {
-			DMAX: {
-				'D-MAX 1.9': { '2021': ['255/65R17', '265/60R18'], '2022': ['255/65R17'], '2023': ['265/60R18'] },
-				'D-MAX 3.0': { '2022': ['265/60R18'], '2023': ['265/60R18'], '2024': ['265/60R18'] },
-			},
-			MUX: {
-				'MU-X 1.9': { '2021': ['255/60R18'], '2022': ['255/60R18'], '2023': ['255/60R18'] },
-			},
-		},
-		MAZDA: {
-			'CX-5': {
-				'CX-5 2.0': { '2021': ['225/55R19'], '2022': ['225/55R19'], '2023': ['225/55R19'] },
-				'CX-5 2.5': { '2022': ['225/55R19'], '2023': ['225/55R19'] },
-			},
-			'2': {
-				'MAZDA2 1.3': { '2020': ['185/65R15'], '2021': ['185/65R15'], '2022': ['185/65R15'] },
-			},
-		},
-		MITSUBISHI: {
-			TRITON: {
-				'TRITON 2.4': { '2021': ['245/65R17', '265/60R18'], '2022': ['265/60R18'], '2023': ['265/60R18'] },
-			},
-			'XPANDER': {
-				'XPANDER 1.5': { '2021': ['205/55R17'], '2022': ['205/55R17'], '2023': ['205/55R17'] },
-			},
-		},
-		NISSAN: {
-			ALMERA: {
-				'ALMERA 1.0 TURBO': { '2021': ['195/60R16'], '2022': ['195/60R16'], '2023': ['195/60R16'] },
-			},
-			'NAVARA': {
-				'NAVARA 2.3': { '2021': ['255/70R16', '255/60R18'], '2022': ['255/60R18'] },
-			},
-		},
-		FORD: {
-			RANGER: {
-				'RANGER 2.0': { '2021': ['255/70R16', '265/60R18'], '2022': ['265/60R18'], '2023': ['265/60R18'] },
-				'RANGER RAPTOR': { '2022': ['285/70R17'], '2023': ['285/70R17'], '2024': ['285/70R17'] },
-			},
-			'EVEREST': {
-				'EVEREST 2.0': { '2022': ['255/55R20'], '2023': ['255/55R20'], '2024': ['255/55R20'] },
-			},
-		},
-		MG: {
-			'MG5': {
-				'MG5 1.5': { '2021': ['205/55R16'], '2022': ['205/55R16'], '2023': ['205/55R16'] },
-			},
-			'ZS': {
-				'ZS 1.5': { '2021': ['215/50R17'], '2022': ['215/50R17'] },
-			},
-		},
-	};
+	/* Prefer WP DB trees; keep compact fallback if empty. */
+	const carTree =
+		window.yokohamaCarTree && Object.keys(window.yokohamaCarTree).length
+			? window.yokohamaCarTree
+			: {
+					TOYOTA: {
+						CAMRY: {
+							'CAMRY 2.5 HEV': { '2024': ['215/55R17', '235/45R18'] },
+						},
+					},
+				};
 
-	const sizeTree = {
-		175: { 65: [14, 15], 70: [13, 14] },
-		185: { 55: [15, 16], 60: [14, 15], 65: [14, 15] },
-		195: { 55: [15, 16], 60: [15, 16], 65: [15] },
-		205: { 45: [16, 17], 50: [16, 17], 55: [16, 17], 60: [16] },
-		215: { 45: [17, 18], 50: [17], 55: [16, 17], 60: [16, 17] },
-		225: { 40: [18, 19], 45: [17, 18], 50: [17, 18], 55: [17, 18] },
-		235: { 40: [18, 19], 45: [17, 18], 50: [18], 55: [17, 18], 60: [18] },
-		245: { 40: [18, 19], 45: [18, 19], 65: [17] },
-		255: { 40: [19, 20], 45: [18, 19], 55: [18, 19, 20], 60: [18], 65: [17], 70: [16] },
-		265: { 40: [20, 21], 45: [19, 20], 60: [18], 65: [17] },
-		275: { 40: [19, 20], 45: [20], 55: [19] },
-		285: { 45: [19, 20], 70: [17] },
-	};
+	const sizeTree =
+		window.yokohamaSizeTree && Object.keys(window.yokohamaSizeTree).length
+			? window.yokohamaSizeTree
+			: {
+					215: { 55: [17], 45: [18] },
+					235: { 45: [18], 40: [18] },
+				};
 
 	const copy = {
 		car: [

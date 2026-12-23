@@ -18,3 +18,5 @@ node_modules/
 # Build scratch
 _build_*.mjs
 *.tmp
+.vercel
+.env*

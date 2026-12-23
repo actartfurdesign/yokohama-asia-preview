@@ -134,11 +134,49 @@
 			.replace(/>/g, '&gt;')
 			.replace(/"/g, '&quot;');
 
+	const overviewCopy = localeCopy(data.overview || {});
+	const sustainCopy = localeCopy(data.sustainability || {});
+	if (overviewCopy.title) {
+		copy.overviewEyebrow = overviewCopy.eyebrow || copy.overviewEyebrow;
+		copy.overviewTitle = overviewCopy.title;
+		copy.overviewText = overviewCopy.text || copy.overviewText;
+		copy.overviewStat1Value = overviewCopy.stat1Value || copy.overviewStat1Value;
+		copy.overviewStat1Label = overviewCopy.stat1Label || copy.overviewStat1Label;
+		copy.overviewStat2Value = overviewCopy.stat2Value || copy.overviewStat2Value;
+		copy.overviewStat2Label = overviewCopy.stat2Label || copy.overviewStat2Label;
+		copy.overviewStat3Value = overviewCopy.stat3Value || copy.overviewStat3Value;
+		copy.overviewStat3Label = overviewCopy.stat3Label || copy.overviewStat3Label;
+	}
+	if (sustainCopy.title) {
+		copy.sustainEyebrow = sustainCopy.eyebrow || copy.sustainEyebrow;
+		copy.sustainTitle = sustainCopy.title;
+		copy.sustainText = sustainCopy.text || copy.sustainText;
+		copy.sustainCta = sustainCopy.cta || copy.sustainCta;
+	}
+
 	document.title = copy.pageTitle;
 	root.querySelectorAll('[data-i18n]').forEach((el) => {
 		const key = el.getAttribute('data-i18n');
 		if (key && typeof copy[key] === 'string') el.textContent = copy[key];
 	});
+
+	const overviewVisual = root.querySelector('.about-overview__visual');
+	if (overviewVisual && data.overview && data.overview.image) {
+		overviewVisual.style.backgroundImage = `linear-gradient(145deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.45)), url("${escapeHtml(data.overview.image)}")`;
+		overviewVisual.style.backgroundSize = 'cover';
+		overviewVisual.style.backgroundPosition = 'center';
+	}
+
+	const sustainSection = root.querySelector('.about-sustain');
+	if (sustainSection && data.sustainability && data.sustainability.image) {
+		sustainSection.style.backgroundImage = `linear-gradient(100deg, rgba(8, 20, 14, 0.88) 10%, rgba(8, 20, 14, 0.45) 55%, rgba(8, 20, 14, 0.2) 100%), url("${escapeHtml(data.sustainability.image)}")`;
+		sustainSection.style.backgroundSize = 'cover';
+		sustainSection.style.backgroundPosition = 'center';
+	}
+	const sustainCta = root.querySelector('[data-i18n="sustainCta"]');
+	if (sustainCta && data.sustainability && data.sustainability.ctaUrl) {
+		sustainCta.setAttribute('href', data.sustainability.ctaUrl);
+	}
 
 	/* Hero media mode */
 	const hero = root.querySelector('[data-about-hero]');
@@ -244,18 +282,85 @@
 	}
 	renderTimeline();
 
-	/* Partners marquee */
+	/* Partners marquee — pixel loop (avoids CSS % jump when images/gap change width) */
 	const partnersTrack = root.querySelector('[data-partners-track]');
-	if (partnersTrack && Array.isArray(data.partners)) {
+	if (partnersTrack && Array.isArray(data.partners) && data.partners.length) {
 		const logos = data.partners
 			.map(
 				(item) => `
 				<div class="about-partners__item" title="${escapeHtml(item.name)}">
-					<img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.name)}" width="120" height="40" loading="lazy" decoding="async">
+					<img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.name)}" width="120" height="90" loading="eager" decoding="async">
 				</div>`
 			)
 			.join('');
-		partnersTrack.innerHTML = logos + logos;
+		const setHtml = `<div class="about-partners__set">${logos}</div>`;
+		partnersTrack.innerHTML = setHtml + setHtml;
+
+		const viewport = partnersTrack.parentElement;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let loopWidth = 0;
+		let offset = 0;
+		let lastTs = 0;
+		const speed = 48;
+
+		const waitImages = () =>
+			Promise.all(
+				[...partnersTrack.querySelectorAll('img')].map(
+					(img) =>
+						img.complete
+							? Promise.resolve()
+							: new Promise((resolve) => {
+									img.addEventListener('load', resolve, { once: true });
+									img.addEventListener('error', resolve, { once: true });
+								})
+				)
+			);
+
+		const measure = () => {
+			const first = partnersTrack.querySelector('.about-partners__set');
+			loopWidth = first ? first.getBoundingClientRect().width : 0;
+			if (viewport) {
+				while (loopWidth > 0 && partnersTrack.scrollWidth < viewport.clientWidth * 2 + 80) {
+					partnersTrack.insertAdjacentHTML('beforeend', setHtml);
+				}
+				const again = partnersTrack.querySelector('.about-partners__set');
+				loopWidth = again ? again.getBoundingClientRect().width : loopWidth;
+			}
+		};
+
+		const tick = (ts) => {
+			if (!loopWidth) {
+				requestAnimationFrame(tick);
+				return;
+			}
+			if (!lastTs) lastTs = ts;
+			const dt = Math.min(0.05, (ts - lastTs) / 1000);
+			lastTs = ts;
+			offset += speed * dt;
+			if (offset >= loopWidth) {
+				offset -= loopWidth;
+			}
+			partnersTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
+			requestAnimationFrame(tick);
+		};
+
+		waitImages().then(() => {
+			measure();
+			if (reduceMotion || !loopWidth) return;
+			requestAnimationFrame(tick);
+		});
+
+		window.addEventListener(
+			'resize',
+			() => {
+				const prev = loopWidth;
+				measure();
+				if (prev > 0 && loopWidth > 0) {
+					offset = offset % loopWidth;
+				}
+			},
+			{ passive: true }
+		);
 	}
 
 	/* Locations — Leaflet (free) or Google Maps (optional key) */
@@ -287,7 +392,11 @@
 		const renderPanel = (item) => {
 			if (!locationPanel || !item) return;
 			const text = localeCopy(item);
+			const media = item.image
+				? `<p class="about-map__photo"><img src="${escapeHtml(item.image)}" alt="" width="640" height="360" loading="lazy" decoding="async"></p>`
+				: '';
 			locationPanel.innerHTML = `
+				${media}
 				<p class="about-map__country">${escapeHtml(text.name)}</p>
 				<p class="about-map__city">${escapeHtml(text.city)}</p>
 				<div class="about-map__panel-actions">
@@ -462,15 +571,24 @@
 		}
 	}
 
-	/* IG moments */
+	/* IG moments — masonry layout via CSS nth-child */
 	const momentsGrid = root.querySelector('[data-moments-grid]');
 	if (momentsGrid && Array.isArray(data.moments)) {
+		const igIcon = `
+			<span class="about-moment__ig" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+					<path fill="currentColor" d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zm6.1-8.2a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.4c-1.6 0-1.8 0-2.5.1-.7 0-1.1.1-1.5.3-.4.2-.8.4-1.1.7-.3.3-.5.7-.7 1.1-.2.4-.3.8-.3 1.5 0 .7-.1.9-.1 2.5s0 1.8.1 2.5c0 .7.1 1.1.3 1.5.2.4.4.8.7 1.1.3.3.7.5 1.1.7.4.2.8.3 1.5.3.7 0 .9.1 2.5.1s1.8 0 2.5-.1c.7 0 1.1-.1 1.5-.3.4-.2.8-.4 1.1-.7.3-.3.5-.7.7-1.1.2-.4.3-.8.3-1.5 0-.7.1-.9.1-2.5s0-1.8-.1-2.5c0-.7-.1-1.1-.3-1.5a3 3 0 0 0-.7-1.1 3 3 0 0 0-1.1-.7c-.4-.2-.8-.3-1.5-.3-.7 0-.9-.1-2.5-.1zm0 1.5c1.6 0 1.8 0 2.4.1.6 0 .9.1 1.1.2.3.1.5.2.7.4.2.2.3.4.4.7.1.2.2.5.2 1.1 0 .6.1.8.1 2.4s0 1.8-.1 2.4c0 .6-.1.9-.2 1.1-.1.3-.2.5-.4.7-.2.2-.4.3-.7.4-.2.1-.5.2-1.1.2-.6 0-.8.1-2.4.1s-1.8 0-2.4-.1c-.6 0-.9-.1-1.1-.2a1.8 1.8 0 0 1-.7-.4 1.8 1.8 0 0 1-.4-.7c-.1-.2-.2-.5-.2-1.1 0-.6-.1-.8-.1-2.4s0-1.8.1-2.4c0-.6.1-.9.2-1.1.1-.3.2-.5.4-.7.2-.2.4-.3.7-.4.2-.1.5-.2 1.1-.2.6 0 .8-.1 2.4-.1z"/>
+				</svg>
+			</span>`;
+
 		momentsGrid.innerHTML = data.moments
+			.slice(0, 11)
 			.map((item) => {
 				const text = localeCopy(item);
 				return `
 					<a class="about-moment" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-						<img src="${escapeHtml(item.image)}" alt="" width="640" height="800" loading="lazy" decoding="async">
+						<img src="${escapeHtml(item.image)}" alt="" width="800" height="800" loading="lazy" decoding="async">
+						${igIcon}
 						<span class="about-moment__meta">
 							<span class="about-moment__handle">${escapeHtml(item.handle)}</span>
 							<span class="about-moment__caption">${escapeHtml(text.caption)}</span>

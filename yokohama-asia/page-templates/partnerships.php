@@ -10,6 +10,14 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+$hero = function_exists('yokohama_asia_get_ps_hero')
+	? yokohama_asia_get_ps_hero()
+	: array(
+		'eyebrow' => 'Partnerships',
+		'title'   => __('พันธมิตรระดับโลก สมรรถนะที่พิสูจน์ได้', 'yokohama-asia'),
+		'lead'    => __('สำรวจความร่วมมือ Motorsports, ATP Tour และพันธมิตรทั่วโลก', 'yokohama-asia'),
+	);
+
 get_header();
 ?>
 
@@ -29,9 +37,15 @@ get_header();
 				<span aria-hidden="true">/</span>
 				<span data-i18n="navPartnerships">Partnerships</span>
 			</nav>
-			<p class="ps-hero__eyebrow" data-i18n="heroEyebrow">Partnerships</p>
-			<h1 class="ps-hero__title" data-i18n="heroTitle"><?php esc_html_e('พันธมิตรระดับโลก สมรรถนะที่พิสูจน์ได้', 'yokohama-asia'); ?></h1>
-			<p class="ps-hero__lead" data-i18n="heroLead"><?php esc_html_e('สำรวจความร่วมมือ Motorsports, ATP Tour และพันธมิตรทั่วโลก', 'yokohama-asia'); ?></p>
+			<?php if (trim((string) ($hero['eyebrow'] ?? '')) !== '') : ?>
+				<p class="ps-hero__eyebrow" data-i18n="heroEyebrow"><?php echo esc_html($hero['eyebrow']); ?></p>
+			<?php endif; ?>
+			<?php if (trim((string) ($hero['title'] ?? '')) !== '') : ?>
+				<h1 class="ps-hero__title" data-i18n="heroTitle"><?php echo esc_html($hero['title']); ?></h1>
+			<?php endif; ?>
+			<?php if (trim((string) ($hero['lead'] ?? '')) !== '') : ?>
+				<p class="ps-hero__lead" data-i18n="heroLead"><?php echo esc_html($hero['lead']); ?></p>
+			<?php endif; ?>
 		</div>
 	</section>
 

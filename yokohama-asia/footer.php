@@ -8,9 +8,71 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+
+$footer = function_exists('yokohama_asia_get_footer_settings')
+	? yokohama_asia_get_footer_settings()
+	: array();
+
+$tagline = (string) ($footer['tagline'] ?? __('ออกแบบมาเพื่อสมรรถนะ ผ่านการพิสูจน์บนท้องถนน', 'yokohama-asia'));
+$brand_address = (string) ($footer['brand_address'] ?? '');
+$tyres_for_heading = (string) ($footer['tyres_for_heading'] ?? 'TYRES FOR');
+$families_heading = (string) ($footer['families_heading'] ?? 'TYRE FAMILIES');
+$company_heading = (string) ($footer['company_heading'] ?? 'COMPANY');
+$connect_heading = (string) ($footer['connect_heading'] ?? 'SOCIAL');
+$tyres_for_links = is_array($footer['tyres_for_links'] ?? null) ? $footer['tyres_for_links'] : array();
+$families_links = is_array($footer['families_links'] ?? null) ? $footer['families_links'] : array();
+$company_links = is_array($footer['company_links'] ?? null) ? $footer['company_links'] : array();
+$social_items = is_array($footer['social_items'] ?? null) ? $footer['social_items'] : array();
+$cta_label = (string) ($footer['cta_label'] ?? __('Contact us', 'yokohama-asia'));
+$cta_url = (string) ($footer['cta_url'] ?? home_url('/contact/'));
+
+$copyright_name = (string) ($footer['copyright_name'] ?? 'The Yokohama Rubber Co., Ltd.');
+$copyright_suffix = (string) ($footer['copyright_suffix'] ?? __('สงวนลิขสิทธิ์', 'yokohama-asia'));
+$privacy_label = (string) ($footer['privacy_label'] ?? __('นโยบายความเป็นส่วนตัว', 'yokohama-asia'));
+$privacy_url = (string) ($footer['privacy_url'] ?? home_url('/privacy-policy/'));
+$terms_label = (string) ($footer['terms_label'] ?? __('ข้อกำหนดและเงื่อนไข', 'yokohama-asia'));
+$terms_url = (string) ($footer['terms_url'] ?? home_url('/terms-conditions/'));
+$footer_bg_style = function_exists('yokohama_asia_footer_background_style')
+	? yokohama_asia_footer_background_style($footer)
+	: '';
+$footer_bg_image = trim((string) ($footer['bg_image'] ?? ''));
+$footer_bg_position = function_exists('yokohama_asia_footer_sanitize_bg_position')
+	? yokohama_asia_footer_sanitize_bg_position((string) ($footer['bg_position'] ?? 'right'))
+	: 'right';
+
+/**
+ * Render a footer link list.
+ *
+ * @param list<array{title?:string,url?:string}> $links Links.
+ */
+$ya_footer_render_links = static function (array $links): void {
+	echo '<ul class="footer-nav">';
+	foreach ($links as $link) {
+		$title = trim((string) ($link['title'] ?? ''));
+		$url = trim((string) ($link['url'] ?? ''));
+		if ($title === '' || $url === '') {
+			continue;
+		}
+		echo '<li><a href="' . esc_url($url) . '">' . esc_html($title) . '</a></li>';
+	}
+	echo '</ul>';
+};
 ?>
 
-	<footer class="site-footer">
+	<footer class="site-footer"<?php echo $footer_bg_style !== '' ? ' style="' . esc_attr($footer_bg_style) . '"' : ''; ?>>
+		<?php if ($footer_bg_image !== '') : ?>
+			<div class="site-footer__art site-footer__art--<?php echo esc_attr($footer_bg_position); ?>" aria-hidden="true">
+				<img
+					class="site-footer__art-img"
+					src="<?php echo esc_url($footer_bg_image); ?>"
+					alt=""
+					width="1280"
+					height="450"
+					decoding="async"
+					loading="lazy"
+				>
+			</div>
+		<?php endif; ?>
 		<div class="container site-footer__grid">
 			<div class="site-footer__brand">
 				<a class="site-logo site-logo--footer" href="<?php echo esc_url(home_url('/')); ?>">
@@ -23,13 +85,46 @@ if (!defined('ABSPATH')) {
 						decoding="async"
 					>
 				</a>
-				<p class="site-footer__tagline">
-					<?php esc_html_e('ออกแบบมาเพื่อสมรรถนะ ผ่านการพิสูจน์บนท้องถนน', 'yokohama-asia'); ?>
-				</p>
+				<?php if ($tagline !== '') : ?>
+					<p class="site-footer__tagline"><?php echo esc_html($tagline); ?></p>
+				<?php endif; ?>
+				<?php if ($brand_address !== '') : ?>
+					<address class="site-footer__address">
+						<?php
+						echo function_exists('yokohama_asia_footer_format_brand_address')
+							? wp_kses(
+								yokohama_asia_footer_format_brand_address($brand_address),
+								array(
+									'br' => array(),
+									'a'  => array(
+										'href' => true,
+									),
+								)
+							)
+							: nl2br(esc_html($brand_address), false);
+						?>
+					</address>
+				<?php endif; ?>
 			</div>
 
 			<div class="site-footer__col">
-				<h2 class="site-footer__heading"><?php esc_html_e('สำรวจ', 'yokohama-asia'); ?></h2>
+				<?php if ($tyres_for_heading !== '') : ?>
+					<h2 class="site-footer__heading"><?php echo esc_html($tyres_for_heading); ?></h2>
+				<?php endif; ?>
+				<?php $ya_footer_render_links($tyres_for_links); ?>
+			</div>
+
+			<div class="site-footer__col">
+				<?php if ($families_heading !== '') : ?>
+					<h2 class="site-footer__heading"><?php echo esc_html($families_heading); ?></h2>
+				<?php endif; ?>
+				<?php $ya_footer_render_links($families_links); ?>
+			</div>
+
+			<div class="site-footer__col">
+				<?php if ($company_heading !== '') : ?>
+					<h2 class="site-footer__heading"><?php echo esc_html($company_heading); ?></h2>
+				<?php endif; ?>
 				<?php
 				if (has_nav_menu('footer')) {
 					wp_nav_menu(array(
@@ -39,68 +134,96 @@ if (!defined('ABSPATH')) {
 						'depth'          => 1,
 					));
 				} else {
-					?>
-					<ul class="footer-nav">
-						<li><a href="<?php echo esc_url(home_url('/tyres/')); ?>"><?php esc_html_e('ยางรถยนต์', 'yokohama-asia'); ?></a></li>
-						<li><a href="<?php echo esc_url(home_url('/dealers/')); ?>"><?php esc_html_e('ตัวแทนจำหน่าย', 'yokohama-asia'); ?></a></li>
-						<li><a href="<?php echo esc_url(home_url('/about/')); ?>"><?php esc_html_e('เกี่ยวกับเรา', 'yokohama-asia'); ?></a></li>
-						<li><a href="<?php echo esc_url(home_url('/media/')); ?>"><?php esc_html_e('สื่อ', 'yokohama-asia'); ?></a></li>
-						<li><a href="<?php echo esc_url(home_url('/career/')); ?>"><?php esc_html_e('ร่วมงานกับเรา', 'yokohama-asia'); ?></a></li>
-						<li><a href="<?php echo esc_url(home_url('/contact/')); ?>"><?php esc_html_e('ติดต่อเรา', 'yokohama-asia'); ?></a></li>
-					</ul>
-					<?php
+					$ya_footer_render_links($company_links);
 				}
 				?>
 			</div>
 
-			<div class="site-footer__col">
-				<h2 class="site-footer__heading"><?php esc_html_e('ติดต่อ', 'yokohama-asia'); ?></h2>
-				<ul class="footer-contact">
-					<li><?php esc_html_e('โยโกฮาม่า เอเชีย', 'yokohama-asia'); ?></li>
-					<li><a href="mailto:contact@yokohama.asia">contact@yokohama.asia</a></li>
-				</ul>
-			</div>
-
-			<div class="site-footer__col">
-				<h2 class="site-footer__heading"><?php esc_html_e('เชื่อมต่อ', 'yokohama-asia'); ?></h2>
+			<div class="site-footer__col site-footer__col--social">
+				<?php if ($connect_heading !== '') : ?>
+					<h2 class="site-footer__heading"><?php echo esc_html($connect_heading); ?></h2>
+				<?php endif; ?>
 				<ul class="footer-social">
-					<li>
-						<a class="footer-social__link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 8.2h2.1V5H14c-2.1 0-3.5 1.4-3.5 3.6V11H8.2v3.2h2.3V22h3.2v-7.8h2.4l.5-3.2h-2.9V9c0-.6.3-.8.9-.8z"/></svg>
-						</a>
-					</li>
-					<li>
-						<a class="footer-social__link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 5 12 5 12 5s-6 0-7.7.3A2.7 2.7 0 0 0 2.4 7.2 28.2 28.2 0 0 0 2 12a28.2 28.2 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9C6 19 12 19 12 19s6 0 7.7-.3a2.7 2.7 0 0 0 1.9-1.9A28.2 28.2 0 0 0 22 12a28.2 28.2 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>
-						</a>
-					</li>
-					<li>
-						<a class="footer-social__link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zm6.1-8.2a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.4c-1.6 0-1.8 0-2.5.1-.7 0-1.1.1-1.5.3-.4.2-.8.4-1.1.7-.3.3-.5.7-.7 1.1-.2.4-.3.8-.3 1.5 0 .7-.1.9-.1 2.5s0 1.8.1 2.5c0 .7.1 1.1.3 1.5.2.4.4.8.7 1.1.3.3.7.5 1.1.7.4.2.8.3 1.5.3.7 0 .9.1 2.5.1s1.8 0 2.5-.1c.7 0 1.1-.1 1.5-.3.4-.2.8-.4 1.1-.7.3-.3.5-.7.7-1.1.2-.4.3-.8.3-1.5 0-.7.1-.9.1-2.5s0-1.8-.1-2.5c0-.7-.1-1.1-.3-1.5a3 3 0 0 0-.7-1.1 3 3 0 0 0-1.1-.7c-.4-.2-.8-.3-1.5-.3-.7 0-.9-.1-2.5-.1zm0 1.5c1.6 0 1.8 0 2.4.1.6 0 .9.1 1.1.2.3.1.5.2.7.4.2.2.3.4.4.7.1.2.2.5.2 1.1 0 .6.1.8.1 2.4s0 1.8-.1 2.4c0 .6-.1.9-.2 1.1-.1.3-.2.5-.4.7-.2.2-.4.3-.7.4-.2.1-.5.2-1.1.2-.6 0-.8.1-2.4.1s-1.8 0-2.4-.1c-.6 0-.9-.1-1.1-.2a1.8 1.8 0 0 1-.7-.4 1.8 1.8 0 0 1-.4-.7c-.1-.2-.2-.5-.2-1.1 0-.6-.1-.8-.1-2.4s0-1.8.1-2.4c0-.6.1-.9.2-1.1.1-.3.2-.5.4-.7.2-.2.4-.3.7-.4.2-.1.5-.2 1.1-.2.6 0 .8-.1 2.4-.1z"/></svg>
-						</a>
-					</li>
-					<li>
-						<a class="footer-social__link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-							<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.3 9.3H3.5V20h2.8V9.3zM4.9 4A1.6 1.6 0 1 0 5 7.2 1.6 1.6 0 0 0 4.9 4zM20.5 13.3c0-2.7-1.4-4.4-3.9-4.4a3.4 3.4 0 0 0-3 1.6V9.3H10.8c0 .5 0 10.7 0 10.7h2.8v-6c0-.3 0-.7.1-1 .3-.7.9-1.5 2-1.5 1.4 0 2 1.1 2 2.7V20h2.8v-6.7z"/></svg>
-						</a>
-					</li>
+					<?php foreach ($social_items as $item) : ?>
+						<?php
+						$url = trim((string) ($item['url'] ?? ''));
+						$label = trim((string) ($item['label'] ?? ''));
+						$network = sanitize_key((string) ($item['network'] ?? 'other'));
+						if ($url === '') {
+							continue;
+						}
+						$path = function_exists('yokohama_asia_footer_social_path')
+							? yokohama_asia_footer_social_path($network)
+							: '';
+						?>
+						<li>
+							<?php if ($path !== '') : ?>
+								<a
+									class="footer-social__link"
+									href="<?php echo esc_url($url); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="<?php echo esc_attr($label !== '' ? $label : $network); ?>"
+								>
+									<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+										<path fill="currentColor" d="<?php echo esc_attr($path); ?>"/>
+									</svg>
+								</a>
+							<?php else : ?>
+								<a
+									class="footer-social__text"
+									href="<?php echo esc_url($url); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+								><?php echo esc_html($label !== '' ? $label : $url); ?></a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
 				</ul>
+				<?php if ($cta_label !== '' && $cta_url !== '') : ?>
+					<a class="btn btn--primary site-footer__cta" href="<?php echo esc_url($cta_url); ?>">
+						<?php echo esc_html($cta_label); ?>
+					</a>
+				<?php endif; ?>
 			</div>
 		</div>
 
 		<div class="site-footer__bottom">
 			<div class="container site-footer__bottom-inner">
-				<p class="site-footer__copy">&copy; <?php echo esc_html(gmdate('Y')); ?> The Yokohama Rubber Co., Ltd. <?php esc_html_e('สงวนลิขสิทธิ์', 'yokohama-asia'); ?></p>
+				<p class="site-footer__copy">
+					&copy; <?php echo esc_html(gmdate('Y')); ?>
+					<?php echo esc_html($copyright_name); ?>
+					<?php if ($copyright_suffix !== '') : ?>
+						<?php echo esc_html($copyright_suffix); ?>
+					<?php endif; ?>
+				</p>
 				<nav class="footer-legal" aria-label="<?php esc_attr_e('กฎหมาย', 'yokohama-asia'); ?>">
-					<a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>"><?php esc_html_e('นโยบายความเป็นส่วนตัว', 'yokohama-asia'); ?></a>
-					<a href="<?php echo esc_url(home_url('/terms-conditions/')); ?>"><?php esc_html_e('ข้อกำหนดและเงื่อนไข', 'yokohama-asia'); ?></a>
+					<?php if ($privacy_label !== '' && $privacy_url !== '') : ?>
+						<a href="<?php echo esc_url($privacy_url); ?>"><?php echo esc_html($privacy_label); ?></a>
+					<?php endif; ?>
+					<?php if ($terms_label !== '' && $terms_url !== '') : ?>
+						<a href="<?php echo esc_url($terms_url); ?>"><?php echo esc_html($terms_label); ?></a>
+					<?php endif; ?>
 				</nav>
 			</div>
 		</div>
 	</footer>
 
 	<?php get_template_part('template-parts/site-search', 'modal'); ?>
+	<?php get_template_part('template-parts/legal-consent', 'modal'); ?>
 	<?php get_template_part('template-parts/tyre-search', 'panel'); ?>
+
+	<button
+		type="button"
+		class="go-top"
+		data-go-top
+		hidden
+		aria-label="<?php esc_attr_e('กลับขึ้นด้านบน', 'yokohama-asia'); ?>"
+	>
+		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+			<path fill="currentColor" d="M12 5.5 5.8 11.7l1.4 1.4L11 8.3V19h2V8.3l3.8 4.8 1.4-1.4L12 5.5z"/>
+		</svg>
+	</button>
 
 </div><!-- .site -->
 

@@ -96,10 +96,32 @@
 		return `${base}${join}id=${encodeURIComponent(id)}`;
 	};
 
+	const heroCopy =
+		(data.heroSection &&
+			data.heroSection.i18n &&
+			(data.heroSection.i18n[contentLang] || data.heroSection.i18n.en || data.heroSection.i18n.th)) ||
+		{};
+	if (data.heroSection) {
+		if (typeof heroCopy.eyebrow === 'string') copy.heroEyebrow = heroCopy.eyebrow;
+		if (typeof heroCopy.title === 'string') copy.heroTitle = heroCopy.title;
+		if (typeof heroCopy.lead === 'string') copy.heroLead = heroCopy.lead;
+	}
+
 	document.title = copy.pageTitle;
 	root.querySelectorAll('[data-i18n]').forEach((el) => {
 		const key = el.getAttribute('data-i18n');
-		if (key && typeof copy[key] === 'string') el.textContent = copy[key];
+		if (!key || typeof copy[key] !== 'string') return;
+		const value = String(copy[key]).trim();
+		if (value === '' && (key === 'heroEyebrow' || key === 'heroTitle' || key === 'heroLead')) {
+			el.remove();
+			return;
+		}
+		el.textContent = copy[key];
+	});
+	root.querySelectorAll('.ps-hero__eyebrow, .ps-hero__title, .ps-hero__lead').forEach((el) => {
+		if (!String(el.textContent || '').trim()) {
+			el.remove();
+		}
 	});
 
 	const hero = root.querySelector('[data-partnerships-hero]');
@@ -116,8 +138,10 @@
 
 	const overview = data.overview || {};
 	const overviewText = localeCopy(overview);
+	const overviewEyebrow = root.querySelector('[data-i18n="overviewEyebrow"]');
 	const overviewTitle = root.querySelector('[data-overview-title]');
 	const overviewBody = root.querySelector('[data-overview-text]');
+	if (overviewEyebrow && overviewText.eyebrow) overviewEyebrow.textContent = overviewText.eyebrow;
 	if (overviewTitle) overviewTitle.textContent = overviewText.title || '';
 	if (overviewBody) overviewBody.textContent = overviewText.text || '';
 
@@ -209,11 +233,20 @@
 
 	const momentsGrid = root.querySelector('[data-moments-grid]');
 	if (momentsGrid && Array.isArray(data.moments)) {
+		const igIcon = `
+			<span class="ps-moment__ig" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+					<path fill="currentColor" d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zm6.1-8.2a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.4c-1.6 0-1.8 0-2.5.1-.7 0-1.1.1-1.5.3-.4.2-.8.4-1.1.7-.3.3-.5.7-.7 1.1-.2.4-.3.8-.3 1.5 0 .7-.1.9-.1 2.5s0 1.8.1 2.5c0 .7.1 1.1.3 1.5.2.4.4.8.7 1.1.3.3.7.5 1.1.7.4.2.8.3 1.5.3.7 0 .9.1 2.5.1s1.8 0 2.5-.1c.7 0 1.1-.1 1.5-.3.4-.2.8-.4 1.1-.7.3-.3.5-.7.7-1.1.2-.4.3-.8.3-1.5 0-.7.1-.9.1-2.5s0-1.8-.1-2.5c0-.7-.1-1.1-.3-1.5a3 3 0 0 0-.7-1.1 3 3 0 0 0-1.1-.7c-.4-.2-.8-.3-1.5-.3-.7 0-.9-.1-2.5-.1zm0 1.5c1.6 0 1.8 0 2.4.1.6 0 .9.1 1.1.2.3.1.5.2.7.4.2.2.3.4.4.7.1.2.2.5.2 1.1 0 .6.1.8.1 2.4s0 1.8-.1 2.4c0 .6-.1.9-.2 1.1-.1.3-.2.5-.4.7-.2.2-.4.3-.7.4-.2.1-.5.2-1.1.2-.6 0-.8.1-2.4.1s-1.8 0-2.4-.1c-.6 0-.9-.1-1.1-.2a1.8 1.8 0 0 1-.7-.4 1.8 1.8 0 0 1-.4-.7c-.1-.2-.2-.5-.2-1.1 0-.6-.1-.8-.1-2.4s0-1.8.1-2.4c0-.6.1-.9.2-1.1.1-.3.2-.5.4-.7.2-.2.4-.3.7-.4.2-.1.5-.2 1.1-.2.6 0 .8-.1 2.4-.1z"/>
+				</svg>
+			</span>`;
+
 		momentsGrid.innerHTML = data.moments
+			.slice(0, 11)
 			.map((item) => {
 				const text = localeCopy(item);
 				return `<a class="ps-moment" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-					<img src="${escapeHtml(item.image)}" alt="" width="640" height="800" loading="lazy" decoding="async">
+					<img src="${escapeHtml(item.image)}" alt="" width="800" height="800" loading="lazy" decoding="async">
+					${igIcon}
 					<span class="ps-moment__meta">
 						<span class="ps-moment__handle">${escapeHtml(item.handle)}</span>
 						<span class="ps-moment__caption">${escapeHtml(text.caption)}</span>

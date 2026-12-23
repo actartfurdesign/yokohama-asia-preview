@@ -70,11 +70,25 @@ foreach ($languages as $lang) {
 					?>
 					<ul class="primary-nav__list">
 						<li class="menu-item menu-item-has-children menu-item--mega">
-							<a href="<?php echo esc_url(home_url('/product/line-up/')); ?>" data-mega-trigger aria-expanded="false" aria-haspopup="true" data-i18n="navProducts">
+							<a href="#" data-mega-trigger aria-expanded="false" aria-haspopup="true" data-i18n="navProducts">
 								<?php esc_html_e('ผลิตภัณฑ์', 'yokohama-asia'); ?>
 							</a>
 							<?php get_template_part('template-parts/nav-mega', 'products'); ?>
 						</li>
+						<?php
+						if (function_exists('yokohama_asia_get_industrial_products')) {
+							$industrial = yokohama_asia_get_industrial_products();
+							if ($industrial['enabled'] && $industrial['show_primary']) {
+								echo yokohama_asia_industrial_products_nav_item_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper
+							}
+						}
+						if (function_exists('yokohama_asia_get_b2b_access_settings')) {
+							$b2b = yokohama_asia_get_b2b_access_settings();
+							if ($b2b['enabled'] && $b2b['show_primary']) {
+								echo yokohama_asia_b2b_access_nav_item_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper
+							}
+						}
+						?>
 						<li class="menu-item">
 							<a href="<?php echo esc_url(home_url('/dealers/')); ?>" data-i18n="navDealers"><?php esc_html_e('ตัวแทนจำหน่าย', 'yokohama-asia'); ?></a>
 						</li>

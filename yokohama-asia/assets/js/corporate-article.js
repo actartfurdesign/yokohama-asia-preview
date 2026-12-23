@@ -57,16 +57,32 @@
 	}
 
 	const text = localeCopy(article);
+	const escapeHtml = (value) =>
+		String(value || '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	const gallery = Array.isArray(article.gallery) ? article.gallery.filter(Boolean) : [];
+	const galleryHtml = gallery.length
+		? `<div class="corp-article-detail__gallery">${gallery
+				.map(
+					(url) =>
+						`<figure class="corp-article-detail__gallery-item"><img src="${escapeHtml(url)}" alt="" width="800" height="520" loading="lazy" decoding="async"></figure>`
+				)
+				.join('')}</div>`
+		: '';
 	document.title = `${text.title || 'Article'} — Yokohama Asia`;
 	mount.innerHTML = `
-		<p class="corp-article-detail__date">${article.date || ''}</p>
-		<h1 class="corp-article-detail__title">${text.title || ''}</h1>
-		<p class="corp-article-detail__excerpt">${text.excerpt || ''}</p>
+		<p class="corp-article-detail__date">${escapeHtml(article.date || '')}</p>
+		<h1 class="corp-article-detail__title">${escapeHtml(text.title || '')}</h1>
+		<p class="corp-article-detail__excerpt">${escapeHtml(text.excerpt || '')}</p>
 		<div class="corp-article-detail__media">
-			<img src="${article.image || ''}" alt="" width="1200" height="700" loading="eager" decoding="async">
+			<img src="${escapeHtml(article.image || '')}" alt="" width="1200" height="700" loading="eager" decoding="async">
 		</div>
 		<div class="corp-article-detail__body">${String(text.body || '')
 			.split(/\n\n+/)
-			.map((p) => `<p>${p.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
-			.join('')}</div>`;
+			.map((p) => `<p>${escapeHtml(p)}</p>`)
+			.join('')}</div>
+		${galleryHtml}`;
 })();

@@ -4,6 +4,7 @@
 	const root = document.querySelector('[data-media-page]');
 	if (!root) return;
 
+	const PAGE_SIZE = 12;
 	const site = window.yokohamaSite || { contentLang: 'th' };
 	const contentLang = site.contentLang || 'th';
 	const data = window.yokohamaMedia || {};
@@ -34,6 +35,8 @@
 			eventDate: 'วันที่จัดกิจกรรม',
 			readMore: 'อ่านต่อ',
 			empty: 'ไม่พบบทความในหมวดนี้',
+			prevPage: 'หน้าก่อนหน้า',
+			nextPage: 'หน้าถัดไป',
 		},
 		en: {
 			pageTitle: 'Media — Yokohama Asia',
@@ -53,6 +56,8 @@
 			eventDate: 'Event date',
 			readMore: 'Read more',
 			empty: 'No articles in this category',
+			prevPage: 'Previous page',
+			nextPage: 'Next page',
 		},
 		vn: {
 			pageTitle: 'Truyền thông — Yokohama Asia',
@@ -72,6 +77,8 @@
 			eventDate: 'Ngày sự kiện',
 			readMore: 'Đọc tiếp',
 			empty: 'Không có bài trong danh mục này',
+			prevPage: 'Trang trước',
+			nextPage: 'Trang sau',
 		},
 	};
 	const copy = copies[contentLang] || copies.en;
@@ -114,55 +121,59 @@
 
 	let activeCategory = 'all';
 	let sortMode = 'newest';
+	let page = 1;
 
 	const tabsMount = root.querySelector('[data-media-tabs]');
 	const sortSelect = root.querySelector('[data-media-sort]');
 	const listMount = root.querySelector('[data-media-list]');
+	const pagerEl = root.querySelector('[data-media-pager]');
 
-	if (sortSelect) {
-		sortSelect.innerHTML = `
-			<option value="newest">${escapeHtml(copy.sortNewest)}</option>
-			<option value="oldest">${escapeHtml(copy.sortOldest)}</option>`;
-		sortSelect.addEventListener('change', () => {
-			sortMode = sortSelect.value || 'newest';
-			renderList();
-		});
-	}
-
-	if (tabsMount) {
-		tabsMount.innerHTML =
-			`<button type="button" class="media-tab is-active" data-media-category="all">${escapeHtml(copy.filterAll)}</button>` +
-			categories
-				.map((item) => {
-					const label = item.i18n?.[contentLang] || item.i18n?.en || item.i18n?.th || item.id;
-					return `<button type="button" class="media-tab" data-media-category="${escapeHtml(item.id)}">${escapeHtml(label)}</button>`;
-				})
-				.join('');
-		tabsMount.addEventListener('click', (event) => {
-			const btn = event.target.closest('[data-media-category]');
-			if (!btn) return;
-			activeCategory = btn.getAttribute('data-media-category') || 'all';
-			tabsMount.querySelectorAll('[data-media-category]').forEach((el) => {
-				el.classList.toggle('is-active', el === btn);
-			});
-			renderList();
-		});
-	}
-
-	const renderList = () => {
-		if (!listMount) return;
+	const getFilteredList = () => {
 		let list = articles.filter((item) => activeCategory === 'all' || item.category === activeCategory);
 		list = list.sort((a, b) => {
 			const cmp = String(a.eventDate || '').localeCompare(String(b.eventDate || ''));
 			return sortMode === 'oldest' ? cmp : -cmp;
 		});
+		return list;
+	};
+
+	const renderPager = (totalPages) => {
+		if (!pagerEl) return;
+		if (totalPages <= 1) {
+			pagerEl.innerHTML = '';
+			pagerEl.hidden = true;
+			return;
+		}
+		pagerEl.hidden = false;
+		const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+		pagerEl.innerHTML = `
+			<button type="button" class="lineup-pager__btn" data-page-prev ${page <= 1 ? 'disabled' : ''} aria-label="${escapeHtml(copy.prevPage)}">‹</button>
+			${pages
+				.map(
+					(p) =>
+						`<button type="button" class="lineup-pager__page${p === page ? ' is-active' : ''}" data-page="${p}">${p}</button>`
+				)
+				.join('')}
+			<button type="button" class="lineup-pager__btn" data-page-next ${page >= totalPages ? 'disabled' : ''} aria-label="${escapeHtml(copy.nextPage)}">›</button>`;
+	};
+
+	const renderList = () => {
+		if (!listMount) return;
+		const list = getFilteredList();
+		const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+		if (page > totalPages) page = totalPages;
+		if (page < 1) page = 1;
 
 		if (!list.length) {
 			listMount.innerHTML = `<p class="media-empty">${escapeHtml(copy.empty)}</p>`;
+			renderPager(0);
 			return;
 		}
 
-		listMount.innerHTML = `<div class="media-grid">${list
+		const start = (page - 1) * PAGE_SIZE;
+		const pageItems = list.slice(start, start + PAGE_SIZE);
+
+		listMount.innerHTML = `<div class="media-grid">${pageItems
 			.map((item) => {
 				const text = localeCopy(item);
 				const href = articleHref(item.id);
@@ -183,7 +194,71 @@
 				</article>`;
 			})
 			.join('')}</div>`;
+
+		renderPager(totalPages);
 	};
+
+	if (sortSelect) {
+		sortSelect.innerHTML = `
+			<option value="newest">${escapeHtml(copy.sortNewest)}</option>
+			<option value="oldest">${escapeHtml(copy.sortOldest)}</option>`;
+		sortSelect.addEventListener('change', () => {
+			sortMode = sortSelect.value || 'newest';
+			page = 1;
+			renderList();
+		});
+	}
+
+	if (tabsMount) {
+		tabsMount.innerHTML =
+			`<button type="button" class="media-tab is-active" data-media-category="all">${escapeHtml(copy.filterAll)}</button>` +
+			categories
+				.map((item) => {
+					const label = item.i18n?.[contentLang] || item.i18n?.en || item.i18n?.th || item.id;
+					return `<button type="button" class="media-tab" data-media-category="${escapeHtml(item.id)}">${escapeHtml(label)}</button>`;
+				})
+				.join('');
+		tabsMount.addEventListener('click', (event) => {
+			const btn = event.target.closest('[data-media-category]');
+			if (!btn) return;
+			activeCategory = btn.getAttribute('data-media-category') || 'all';
+			tabsMount.querySelectorAll('[data-media-category]').forEach((el) => {
+				el.classList.toggle('is-active', el === btn);
+			});
+			page = 1;
+			renderList();
+		});
+	}
+
+	if (pagerEl) {
+		pagerEl.addEventListener('click', (event) => {
+			const prev = event.target.closest('[data-page-prev]');
+			const next = event.target.closest('[data-page-next]');
+			const num = event.target.closest('[data-page]');
+			const list = getFilteredList();
+			const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+			if (prev && page > 1) {
+				page -= 1;
+				renderList();
+				listMount?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				return;
+			}
+			if (next && page < totalPages) {
+				page += 1;
+				renderList();
+				listMount?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				return;
+			}
+			if (num) {
+				const nextPage = Number(num.getAttribute('data-page') || '1');
+				if (nextPage >= 1 && nextPage <= totalPages && nextPage !== page) {
+					page = nextPage;
+					renderList();
+					listMount?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				}
+			}
+		});
+	}
 
 	renderList();
 })();

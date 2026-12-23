@@ -9,51 +9,41 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$hero_video_id = 'CR_29vaUyPE';
-$hero_video_src = sprintf(
-	'https://www.youtube.com/embed/%1$s?modestbranding=1&fs=0&autoplay=1&controls=0&mute=1&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1',
-	rawurlencode($hero_video_id)
-);
+$slides = function_exists('yokohama_asia_get_hero_slides')
+	? yokohama_asia_get_hero_slides()
+	: array();
 
-$slides = array(
-	array(
-		'type'  => 'video',
-		'video' => $hero_video_src,
-	),
-	array(
-		'type'  => 'image',
-		'title' => __('ยึดเกาะมั่นใจ<br>ทุกฤดูกาล', 'yokohama-asia'),
-		'text'  => __('ตั้งแต่หน้าร้อนจนถึงหน้าหนาว ค้นพบยางที่ออกแบบมาเพื่อความมั่นใจในทุกสภาพถนน', 'yokohama-asia'),
-		'cta'   => __('ดูยางทั้งหมด', 'yokohama-asia'),
-		'url'   => home_url('/product/line-up/'),
-		'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80',
-	),
-	array(
-		'type'  => 'image',
-		'title' => __('หาขนาดที่ใช่<br>สำหรับรถของคุณ', 'yokohama-asia'),
-		'text'  => __('ค้นหาตามรุ่นรถหรือขนาดยาง เพื่อพบสมรรถนะโยโกฮาม่าที่เหมาะกับรถของคุณ', 'yokohama-asia'),
-		'cta'   => __('ค้นหายาง', 'yokohama-asia'),
-		'url'   => '#tyre-search',
-		'image' => 'https://images.unsplash.com/photo-1485291571150-772bcfc10da1?auto=format&fit=crop&w=1920&q=80',
-	),
-);
+if (!$slides) {
+	return;
+}
 ?>
 
 <section class="hero" data-hero aria-label="<?php esc_attr_e('แบนเนอร์หลัก', 'yokohama-asia'); ?>">
 	<div class="hero__slides" data-hero-slides>
 		<?php foreach ($slides as $index => $slide) : ?>
 			<?php
-			$is_video = (($slide['type'] ?? 'image') === 'video');
+			$type = (string) ($slide['type'] ?? 'image');
+			$is_youtube = ($type === 'video');
+			$is_mp4 = ($type === 'mp4');
+			$is_video = $is_youtube || $is_mp4;
 			$slide_class = 'hero__slide' . ($is_video ? ' hero__slide--video' : '') . (0 === $index ? ' is-active' : '');
 			$style_attr = (!$is_video && !empty($slide['image']))
 				? ' style="--hero-image:url(\'' . esc_url($slide['image']) . '\')"'
 				: '';
+			$video_id = (string) ($slide['video'] ?? '');
+			$video_file = (string) ($slide['video_file'] ?? '');
+			$hero_video_src = ($is_youtube && $video_id !== '')
+				? sprintf(
+					'https://www.youtube.com/embed/%1$s?modestbranding=1&fs=0&autoplay=1&controls=0&mute=1&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1',
+					rawurlencode($video_id)
+				)
+				: '';
 			?>
 			<article class="<?php echo esc_attr($slide_class); ?>" data-hero-slide<?php echo $style_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-				<?php if ($is_video) : ?>
+				<?php if ($is_youtube && $hero_video_src !== '') : ?>
 					<div class="hero__media hero__media--video" aria-hidden="true">
 						<iframe
-							id="ya-hero-yt"
+							id="<?php echo esc_attr('ya-hero-yt-' . $index); ?>"
 							src="<?php echo esc_url($hero_video_src); ?>"
 							title="<?php esc_attr_e('Yokohama', 'yokohama-asia'); ?>"
 							loading="eager"
@@ -62,15 +52,29 @@ $slides = array(
 							tabindex="-1"
 						></iframe>
 					</div>
+				<?php elseif ($is_mp4 && $video_file !== '') : ?>
+					<div class="hero__media hero__media--video" aria-hidden="true">
+						<video
+							class="hero__mp4"
+							src="<?php echo esc_url($video_file); ?>"
+							autoplay
+							muted
+							loop
+							playsinline
+							preload="metadata"
+						></video>
+					</div>
 				<?php else : ?>
 					<div class="hero__media" aria-hidden="true"></div>
 					<div class="hero__content container">
-						<h1 class="hero__title"><?php echo wp_kses($slide['title'], array('br' => array())); ?></h1>
-						<p class="hero__text"><?php echo esc_html($slide['text']); ?></p>
-						<?php if ('#tyre-search' === ($slide['url'] ?? '')) : ?>
-							<button class="btn btn--ghost" type="button" data-tyre-search-open="car"><?php echo esc_html($slide['cta']); ?></button>
-						<?php else : ?>
-							<a class="btn btn--ghost" href="<?php echo esc_url($slide['url']); ?>"><?php echo esc_html($slide['cta']); ?></a>
+						<h1 class="hero__title"><?php echo wp_kses((string) ($slide['title'] ?? ''), array('br' => array())); ?></h1>
+						<p class="hero__text"><?php echo esc_html((string) ($slide['text'] ?? '')); ?></p>
+						<?php if (!empty($slide['cta'])) : ?>
+							<?php if ('#tyre-search' === ($slide['url'] ?? '')) : ?>
+								<button class="btn btn--ghost" type="button" data-tyre-search-open="car"><?php echo esc_html((string) $slide['cta']); ?></button>
+							<?php else : ?>
+								<a class="btn btn--ghost" href="<?php echo esc_url((string) ($slide['url'] ?? '#')); ?>"><?php echo esc_html((string) $slide['cta']); ?></a>
+							<?php endif; ?>
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>

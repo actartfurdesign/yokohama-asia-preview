@@ -161,7 +161,9 @@
 		my: { lat: 4.2, lng: 109.5, zoom: 5.5 },
 	};
 
-	const allDealers = (window.yokohamaDealers || [])
+	const allDealers = ((window.yokohamaDealersFromWp && window.yokohamaDealersFromWp.length)
+		? window.yokohamaDealersFromWp
+		: window.yokohamaDealers || [])
 		.filter((item) => !item.markets || !item.markets.length || item.markets.includes(market))
 		.map((item) => ({
 			...item,

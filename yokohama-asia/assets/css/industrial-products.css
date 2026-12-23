@@ -1,0 +1,210 @@
+/* Industrial Products — category cards (UI reference) */
+
+.site-main--industrial {
+	padding: calc(var(--ya-header-h) + 1.5rem) 0 4rem;
+	background: #fff;
+}
+
+.ind-hero {
+	padding: 0 0 2rem;
+}
+
+.ind-hero__eyebrow {
+	margin: 0 0 0.65rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--ya-red, #c8102e);
+}
+
+.ind-hero__title {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.85rem, 4vw, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	color: var(--ya-black, #111);
+}
+
+.ind-hero__lead {
+	margin: 0;
+	max-width: 40rem;
+	font-size: 1.05rem;
+	line-height: 1.55;
+	color: var(--ya-gray-700, #555);
+}
+
+.ind-cards {
+	padding: 0.25rem 0 1rem;
+}
+
+.ind-card-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 2.25rem 1.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ind-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: #fff;
+}
+
+.ind-card__media {
+	position: relative;
+	display: block;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	background: #e8eaee;
+	text-decoration: none;
+}
+
+.ind-card__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.35s ease;
+}
+
+.ind-card__media:hover img,
+.ind-card__media:focus-visible img {
+	transform: scale(1.03);
+}
+
+.ind-card__media--empty {
+	background: linear-gradient(135deg, #dfe3e8 0%, #c8ced6 100%);
+}
+
+/* Red top bar + diagonal hatch on the right (Yokohama accent) */
+.ind-card__accent {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 2;
+	height: 10px;
+	pointer-events: none;
+	background:
+		repeating-linear-gradient(
+			-45deg,
+			rgba(255, 255, 255, 0.95) 0 2px,
+			transparent 2px 5px
+		)
+		right top / 46px 10px no-repeat,
+		var(--ya-red, #c8102e);
+}
+
+.ind-card__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: 1.15rem 0 0;
+}
+
+.ind-card__title {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0 0 0.85rem;
+	text-decoration: none;
+	color: var(--ya-black, #111);
+}
+
+.ind-card__title-text {
+	font-size: 1.2rem;
+	font-weight: 800;
+	letter-spacing: -0.015em;
+	line-height: 1.3;
+}
+
+.ind-card__title:hover .ind-card__title-text,
+.ind-card__title:focus-visible .ind-card__title-text {
+	color: var(--ya-red, #c8102e);
+}
+
+.ind-card__title .ind-card__chev {
+	flex: 0 0 auto;
+	margin-top: 0.35rem;
+}
+
+.ind-card__chev {
+	display: inline-block;
+	width: 0.45rem;
+	height: 0.45rem;
+	border-right: 2px solid var(--ya-red, #c8102e);
+	border-bottom: 2px solid var(--ya-red, #c8102e);
+	transform: rotate(-45deg);
+}
+
+.ind-card__links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ind-card__links li {
+	border-top: 1px solid rgba(17, 17, 17, 0.1);
+}
+
+.ind-card__links a {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.85rem 0;
+	text-decoration: none;
+	font-size: 0.95rem;
+	line-height: 1.4;
+	color: var(--ya-black, #111);
+	transition: color 0.15s ease;
+}
+
+.ind-card__links a:hover,
+.ind-card__links a:focus-visible {
+	color: var(--ya-red, #c8102e);
+	outline: none;
+}
+
+.ind-card__links .ind-card__chev {
+	flex: 0 0 auto;
+}
+
+.ind-cards__empty {
+	margin: 0;
+	padding: 2rem 0;
+	color: var(--ya-gray-700, #555);
+}
+
+@media (min-width: 720px) {
+	.ind-card-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.5rem 2rem;
+	}
+}
+
+@media (min-width: 960px) {
+	.site-main--industrial {
+		padding-top: calc(var(--ya-header-h) + 2.25rem);
+		padding-bottom: 5rem;
+	}
+
+	.ind-hero {
+		padding-bottom: 2.5rem;
+	}
+
+	.ind-card-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2.75rem 2.25rem;
+	}
+
+	.ind-card__title-text {
+		font-size: 1.25rem;
+	}
+}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Home latest news — bento slider (yokohama.eu style).
+ * Home latest news — bento slider from WP posts.
  *
  * @package Yokohama_Asia
  */
@@ -9,94 +9,33 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$fallback = array(
-	array(
-		'title'    => __('โยโกฮาม่าขยายแพลตฟอร์มเทนนิสในเอเชีย พร้อมพันธมิตรใหม่', 'yokohama-asia'),
-		'date'     => '2026-10-09',
-		'date_fmt' => '9 ต.ค. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/tennis-platform/'),
-		'image'    => 'https://www.yokohama.eu/wp-content/uploads/2025/08/1368x698_YOKOHAMA-upwardly-revises-targets-in-its-medium-term-management-plan-YX2026-1536x784.png',
-	),
-	array(
-		'title'    => __('โยโกฮาม่ายุโรปแต่งตั้งผู้บริหารใหม่สนับสนุนการเติบโต', 'yokohama-asia'),
-		'date'     => '2026-09-17',
-		'date_fmt' => '17 ก.ย. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/executive-appointment/'),
-		'image'    => 'https://www.yokohama.eu/wp-content/uploads/2025/08/1368x698_YOKOHAMA-upwardly-revises-targets-in-its-medium-term-management-plan-YX2026-1-1536x784.png',
-	),
-	array(
-		'title'    => __('โยโกฮาม่าจับมือพันธมิตรเทนนิส ผสานสมรรถนะและการควบคุม', 'yokohama-asia'),
-		'date'     => '2026-06-28',
-		'date_fmt' => '28 มิ.ย. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/tennis-partnership/'),
-		'image'    => 'https://www.yokohama.eu/wp-content/uploads/2026/06/BluEarth-AllSeason2_key-visual-1536x864.jpeg',
-	),
-	array(
-		'title'    => __('ขยายความร่วมมือมอเตอร์สปอร์ตสู่ท้องถนน', 'yokohama-asia'),
-		'date'     => '2026-04-24',
-		'date_fmt' => '24 เม.ย. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/motorsport/'),
-		'image'    => 'https://www.yokohama.eu/wp-content/uploads/2026/04/YOKOHAMA-and-MM_2-1536x864.jpg',
-	),
-	array(
-		'title'    => __('มุ่งมั่นด้านความยั่งยืนในทุกภูมิภาค', 'yokohama-asia'),
-		'date'     => '2026-03-12',
-		'date_fmt' => '12 มี.ค. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/sustainability-update/'),
-		'image'    => 'https://www.yokohama.eu/wp-content/uploads/2026/03/BMW_M_Motorsport_M3_Touring_24h_Julian_Kroehl_317-1-1536x1024.jpg',
-	),
-	array(
-		'title'    => __('โยโกฮาม่าขยายไลน์อัปยางทุกฤดูทั่วเอเชีย', 'yokohama-asia'),
-		'date'     => '2026-02-05',
-		'date_fmt' => '5 ก.พ. 2026',
-		'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-		'url'      => home_url('/media/all-season-asia/'),
-		'image'    => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
-	),
-);
+$items = function_exists('yokohama_asia_get_news_items')
+	? yokohama_asia_get_news_items(6)
+	: array();
 
-$items = array();
-$query = new WP_Query(array(
-	'post_type'           => 'post',
-	'posts_per_page'      => 6,
-	'ignore_sticky_posts' => true,
-	'no_found_rows'       => true,
-));
-
-if ($query->have_posts()) {
-	while ($query->have_posts()) {
-		$query->the_post();
-		$thumb = get_the_post_thumbnail_url(get_the_ID(), 'large');
-		$items[] = array(
-			'title'    => get_the_title(),
-			'date'     => get_the_date('Y-m-d'),
-			'date_fmt' => get_the_date('j M Y'),
-			'category' => __('ข่าวองค์กร', 'yokohama-asia'),
-			'url'      => get_permalink(),
-			'image'    => $thumb ? $thumb : $fallback[0]['image'],
-		);
-	}
-	wp_reset_postdata();
-} else {
-	$items = $fallback;
+if (!$items) {
+	return;
 }
 
 $slides = array_chunk($items, 3);
-?>
 
+$ya_home_settings = function_exists('yokohama_asia_get_home_settings')
+	? yokohama_asia_get_home_settings()
+	: array(
+		'news_title' => __('ข่าวล่าสุด', 'yokohama-asia'),
+		'news_link'  => __('ข่าวทั้งหมด', 'yokohama-asia'),
+	);
+
+$news_url = home_url('/news/');
+?>
 <section class="section news">
 	<div class="container">
 		<header class="section__header section__header--row">
 			<div>
-				<h2 class="section__title"><?php esc_html_e('ข่าวล่าสุด', 'yokohama-asia'); ?></h2>
+				<h2 class="section__title"><?php echo esc_html($ya_home_settings['news_title'] ?? ''); ?></h2>
 			</div>
-			<a class="text-link" href="<?php echo esc_url(home_url('/news/')); ?>">
-				<?php esc_html_e('ข่าวทั้งหมด', 'yokohama-asia'); ?>
+			<a class="btn btn--primary" href="<?php echo esc_url($news_url); ?>">
+				<?php echo esc_html($ya_home_settings['news_link'] ?? ''); ?>
 			</a>
 		</header>
 

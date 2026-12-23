@@ -14,6 +14,7 @@ get_header();
 	<?php get_template_part('template-parts/home', 'families'); ?>
 	<?php get_template_part('template-parts/home', 'featured'); ?>
 	<?php get_template_part('template-parts/home', 'dealer-cta'); ?>
+	<?php get_template_part('template-parts/home', 'sustainability'); ?>
 	<?php get_template_part('template-parts/home', 'news'); ?>
 </main>
 

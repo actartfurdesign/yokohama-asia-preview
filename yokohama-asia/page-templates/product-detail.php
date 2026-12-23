@@ -20,6 +20,8 @@ if ($product_id === '' || $product_id === 'product-detail') {
 	$product_id = 'advan-v61';
 }
 
+$from_wp = function_exists('yokohama_asia_get_product_by_code') && yokohama_asia_get_product_by_code($product_id);
+
 get_header();
 ?>
 
@@ -28,8 +30,9 @@ get_header();
 	class="site-main site-main--product-detail"
 	data-product-detail
 	data-product-id="<?php echo esc_attr($product_id); ?>"
+	<?php echo $from_wp ? ' data-product-from-wp="1"' : ''; ?>
 	data-home-url="<?php echo esc_url(home_url('/')); ?>"
-	data-lineup-url="<?php echo esc_url(home_url('/product/line-up/')); ?>"
+	data-lineup-url="<?php echo esc_url(home_url('/product/')); ?>"
 	data-dealers-url="<?php echo esc_url(home_url('/dealers/')); ?>"
 ></main>
 

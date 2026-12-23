@@ -9,37 +9,23 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$families = array(
-	array(
-		'name'  => 'ADVAN',
-		'text'  => __('สมรรถนะระดับสูงสำหรับผู้ขับที่ต้องการสิ่งที่ดีที่สุด', 'yokohama-asia'),
-		'url'   => home_url('/product/advan/'),
-		'image' => 'https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_ADVAN.png',
-		'alt'   => 'ADVAN',
-	),
-	array(
-		'name'  => 'GEOLANDAR',
-		'text'  => __('ความทนทานเหนือระดับ ทั้งบนถนนและนอกถนน', 'yokohama-asia'),
-		'url'   => home_url('/product/geolandar/'),
-		'image' => 'https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_GEOLANDAR.png',
-		'alt'   => 'GEOLANDAR',
-	),
-	array(
-		'name'  => 'BLUEARTH',
-		'text'  => __('ความสะดวกสบายขั้นสูงสำหรับการขับขี่ในชีวิตประจำวัน', 'yokohama-asia'),
-		'url'   => home_url('/product/bluearth/'),
-		'image' => 'https://www.yokohama.eu/wp-content/uploads/2025/07/780x540_BLUEARTHx1.png',
-		'alt'   => 'BLUEARTH',
-	),
-);
+$families = function_exists('yokohama_asia_get_family_rows')
+	? yokohama_asia_get_family_rows()
+	: array();
+$settings = function_exists('yokohama_asia_get_home_settings')
+	? yokohama_asia_get_home_settings()
+	: array('families_title' => __('สำรวจไลน์อัปยางของเรา', 'yokohama-asia'));
+$dealer_url = !empty($settings['dealer_url']) ? $settings['dealer_url'] : home_url('/dealers/');
 
-$dealer_url = home_url('/dealers/');
+if (!$families) {
+	return;
+}
 ?>
 
 <section class="section families">
 	<div class="container">
 		<header class="section__header">
-			<h2 class="section__title"><?php esc_html_e('สำรวจไลน์อัปยางของเรา', 'yokohama-asia'); ?></h2>
+			<h2 class="section__title"><?php echo esc_html($settings['families_title'] ?? ''); ?></h2>
 		</header>
 
 		<div class="family-list">
@@ -60,14 +46,16 @@ $dealer_url = home_url('/dealers/');
 						</div>
 					</div>
 					<div class="family-row__media">
-						<img
-							src="<?php echo esc_url($family['image']); ?>"
-							alt="<?php echo esc_attr($family['alt']); ?>"
-							width="780"
-							height="540"
-							loading="lazy"
-							decoding="async"
-						>
+						<?php if (!empty($family['image'])) : ?>
+							<img
+								src="<?php echo esc_url($family['image']); ?>"
+								alt="<?php echo esc_attr($family['alt']); ?>"
+								width="780"
+								height="540"
+								loading="lazy"
+								decoding="async"
+							>
+						<?php endif; ?>
 					</div>
 				</article>
 			<?php endforeach; ?>

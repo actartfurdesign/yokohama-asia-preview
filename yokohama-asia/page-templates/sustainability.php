@@ -53,6 +53,17 @@ get_header();
 			<div class="sustain-milestone-list" data-milestone-list></div>
 		</div>
 	</section>
+
+	<section class="sustain-reports">
+		<div class="container">
+			<header class="sustain-reports__header">
+				<p class="sustain-reports__eyebrow" data-i18n="reportsEyebrow">Reports</p>
+				<h2 class="sustain-reports__title" data-i18n="reportsTitle"><?php esc_html_e('Sustainability Report', 'yokohama-asia'); ?></h2>
+				<p class="sustain-reports__lead" data-i18n="reportsLead"><?php esc_html_e('ดาวน์โหลดรายงานความยั่งยืนในรูปแบบ PDF', 'yokohama-asia'); ?></p>
+			</header>
+			<div class="sustain-report-list" data-sustain-reports></div>
+		</div>
+	</section>
 </main>
 
 <?php

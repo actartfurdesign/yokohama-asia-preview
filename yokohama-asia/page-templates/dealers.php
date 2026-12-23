@@ -10,6 +10,15 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+$page = get_queried_object();
+$hero_title = ($page instanceof WP_Post && get_the_title($page) !== '')
+	? get_the_title($page)
+	: __('ค้นหาตัวแทนจำหน่ายใกล้คุณ', 'yokohama-asia');
+$hero_lead = ($page instanceof WP_Post && $page->post_excerpt !== '')
+	? $page->post_excerpt
+	: __('ค้นหาจากจังหวัด เมือง รหัสไปรษณีย์ หรือชื่อ Dealer ภายใน Country Site ปัจจุบัน', 'yokohama-asia');
+$from_wp = function_exists('yokohama_asia_get_dealers') && count(yokohama_asia_get_dealers()) > 0;
+
 get_header();
 ?>
 
@@ -17,6 +26,7 @@ get_header();
 	id="main"
 	class="site-main site-main--dealers"
 	data-dealers-page
+	<?php echo $from_wp ? ' data-dealers-from-wp="1"' : ''; ?>
 	data-dealers-url="<?php echo esc_url(home_url('/dealers/')); ?>"
 >
 	<section class="dealers-hero">
@@ -26,8 +36,8 @@ get_header();
 				<span aria-hidden="true">/</span>
 				<span data-i18n="dealers"><?php esc_html_e('ตัวแทนจำหน่าย', 'yokohama-asia'); ?></span>
 			</nav>
-			<h1 data-i18n="title"><?php esc_html_e('ค้นหาตัวแทนจำหน่ายใกล้คุณ', 'yokohama-asia'); ?></h1>
-			<p class="dealers-hero__lead" data-i18n="lead"><?php esc_html_e('ค้นหาจากจังหวัด เมือง รหัสไปรษณีย์ หรือชื่อ Dealer ภายใน Country Site ปัจจุบัน', 'yokohama-asia'); ?></p>
+			<h1 data-i18n="title"><?php echo esc_html($hero_title); ?></h1>
+			<p class="dealers-hero__lead" data-i18n="lead"><?php echo esc_html($hero_lead); ?></p>
 			<div class="dealers-hero__meta">
 				<span class="dealers-chip"><span data-i18n="country"><?php esc_html_e('ประเทศ', 'yokohama-asia'); ?></span>: <strong data-dealers-country>—</strong></span>
 			</div>

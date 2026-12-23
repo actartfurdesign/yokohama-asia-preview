@@ -9,37 +9,72 @@
 	const productId = bootId || params.get('id') || 'advan-v61';
 	const site = window.yokohamaSite || { market: 'th', contentLang: 'th' };
 	const contentLang = site.contentLang || 'th';
-	const catalog = window.yokohamaLineup || [];
+	const wpBoot = window.yokohamaProductDetailBoot || null;
+	const wpCatalog = Array.isArray(window.yokohamaProductsFromWp) ? window.yokohamaProductsFromWp : null;
+	const catalog = (wpCatalog && wpCatalog.length ? wpCatalog : null) || window.yokohamaLineup || [];
 	const detailsMap = window.yokohamaProductDetails || {};
 	const productHref = window.yokohamaProductHref || ((id) => `preview-product?id=${encodeURIComponent(id)}`);
 	const dealersUrl = root.getAttribute('data-dealers-url') || 'preview-dealers';
 	const lineupUrl = root.getAttribute('data-lineup-url') || 'preview-products';
 	const homeUrl = root.getAttribute('data-home-url') || 'preview-home';
 
-	const base = catalog.find((item) => item.id === productId);
-	if (!base) {
+	let product = null;
+	if (wpBoot && wpBoot.id) {
+		product = {
+			...wpBoot,
+			headline: wpBoot.headline || '',
+			description: wpBoot.description || wpBoot.text || '',
+			heroType: wpBoot.heroType || 'image',
+			heroVideoId: wpBoot.heroVideoId || '',
+			heroImage: wpBoot.heroImage || wpBoot.image || '',
+			heroMp4: wpBoot.heroMp4 || '',
+			gallery: wpBoot.gallery && wpBoot.gallery.length ? wpBoot.gallery : [wpBoot.image].filter(Boolean),
+			specsCarousel:
+				wpBoot.specsCarousel && wpBoot.specsCarousel.length
+					? wpBoot.specsCarousel
+					: [{ image: wpBoot.image, caption: wpBoot.model }],
+			applications: wpBoot.applications || [],
+			benefits: wpBoot.benefits || [],
+			features: wpBoot.features || [],
+			sizeTable:
+				wpBoot.sizeTable && wpBoot.sizeTable.length
+					? wpBoot.sizeTable
+					: (wpBoot.sizes || []).map((size) => ({ size, li: '-', rim: '-', oe: '-', note: '' })),
+			downloads: wpBoot.downloads || [],
+			related: wpBoot.related || [],
+			scores: wpBoot.scores || {},
+			season: wpBoot.season || '',
+		};
+	} else {
+		const base = catalog.find((item) => item.id === productId);
+		if (!base) {
+			root.innerHTML = `<div class="container"><p class="lineup-empty">ไม่พบสินค้า</p><p><a class="btn btn--dark" href="${lineupUrl}">กลับไปไลน์อัป</a></p></div>`;
+			return;
+		}
+		const detail = detailsMap[productId] || {};
+		const copy = (base.i18n && (base.i18n[contentLang] || base.i18n.en || base.i18n.th)) || {};
+		product = {
+			...base,
+			headline: copy.headline || base.headline,
+			description: copy.description || base.description,
+			heroType: detail.heroType || 'image',
+			heroVideoId: detail.heroVideoId || '',
+			heroImage: detail.heroImage || base.image,
+			gallery: detail.gallery || [base.image],
+			specsCarousel: detail.specsCarousel || [{ image: base.image, caption: base.model }],
+			applications: detail.applications || [],
+			benefits: detail.benefits || [],
+			features: detail.features || [],
+			sizeTable: detail.sizeTable || (base.sizes || []).map((size) => ({ size, li: '-', rim: '-', oe: '-', note: '' })),
+			downloads: detail.downloads || [],
+			related: detail.related || [],
+		};
+	}
+
+	if (!product) {
 		root.innerHTML = `<div class="container"><p class="lineup-empty">ไม่พบสินค้า</p><p><a class="btn btn--dark" href="${lineupUrl}">กลับไปไลน์อัป</a></p></div>`;
 		return;
 	}
-
-	const detail = detailsMap[productId] || {};
-	const copy = (base.i18n && (base.i18n[contentLang] || base.i18n.en || base.i18n.th)) || {};
-	const product = {
-		...base,
-		headline: copy.headline || base.headline,
-		description: copy.description || base.description,
-		heroType: detail.heroType || 'image',
-		heroVideoId: detail.heroVideoId || '',
-		heroImage: detail.heroImage || base.image,
-		gallery: detail.gallery || [base.image],
-		specsCarousel: detail.specsCarousel || [{ image: base.image, caption: base.model }],
-		applications: detail.applications || [],
-		benefits: detail.benefits || [],
-		features: detail.features || [],
-		sizeTable: detail.sizeTable || (base.sizes || []).map((size) => ({ size, li: '-', rim: '-', oe: '-', note: '' })),
-		downloads: detail.downloads || [],
-		related: detail.related || [],
-	};
 
 	document.title = `${product.family} ${product.model} — โยโกฮาม่า เอเชีย`;
 
@@ -98,7 +133,11 @@
 						allowfullscreen
 					></iframe>
 				</div>`
-			: `<div class="pd-hero__media" style="--pd-hero-image:url('${product.heroImage}')"></div>`;
+			: product.heroType === 'mp4' && product.heroMp4
+				? `<div class="pd-hero__media pd-hero__media--video">
+						<video src="${product.heroMp4}" autoplay muted loop playsinline controls></video>
+					</div>`
+				: `<div class="pd-hero__media" style="--pd-hero-image:url('${product.heroImage}')"></div>`;
 
 	root.innerHTML = `
 		<section class="pd-hero">
@@ -120,16 +159,38 @@
 		<section class="pd-section">
 			<div class="container pd-overview">
 				<div class="pd-gallery" data-pd-gallery>
-					<div class="pd-gallery__main">
+					<button type="button" class="pd-gallery__main" data-pd-gallery-open aria-label="ดูรูปขนาดใหญ่">
 						<img src="${product.gallery[0]}" alt="${product.family} ${product.model}" data-pd-gallery-main width="800" height="520" decoding="async">
-					</div>
-					<div class="pd-gallery__thumbs">
-						${product.gallery
-							.map(
-								(src, i) =>
-									`<button type="button" class="pd-gallery__thumb${i === 0 ? ' is-active' : ''}" data-pd-gallery-thumb="${src}" aria-label="ภาพที่ ${i + 1}"><img src="${src}" alt="" width="160" height="100" loading="lazy"></button>`
-							)
-							.join('')}
+						<span class="pd-gallery__zoom" aria-hidden="true">＋</span>
+					</button>
+					${
+						product.gallery.length > 1
+							? `<div class="pd-gallery__thumbs-wrap">
+						<button type="button" class="pd-gallery__nav pd-gallery__nav--prev" data-pd-thumbs-prev aria-label="ภาพก่อนหน้า">‹</button>
+						<div class="pd-gallery__thumbs" data-pd-thumbs>
+							${product.gallery
+								.map(
+									(src, i) =>
+										`<button type="button" class="pd-gallery__thumb${i === 0 ? ' is-active' : ''}" data-pd-gallery-thumb="${src}" data-pd-gallery-index="${i}" aria-label="ภาพที่ ${i + 1}"><img src="${src}" alt="" width="160" height="100" loading="lazy"></button>`
+								)
+								.join('')}
+						</div>
+						<button type="button" class="pd-gallery__nav pd-gallery__nav--next" data-pd-thumbs-next aria-label="ภาพถัดไป">›</button>
+					</div>`
+							: ''
+					}
+				</div>
+				<div class="pd-lightbox" data-pd-lightbox hidden>
+					<div class="pd-lightbox__backdrop" data-pd-lightbox-close></div>
+					<div class="pd-lightbox__dialog" role="dialog" aria-modal="true" aria-label="ดูรูปขนาดใหญ่" tabindex="-1" data-pd-lightbox-dialog>
+						<button type="button" class="pd-lightbox__close" data-pd-lightbox-close aria-label="ปิด">×</button>
+						${
+							product.gallery.length > 1
+								? `<button type="button" class="pd-lightbox__nav pd-lightbox__nav--prev" data-pd-lightbox-prev aria-label="ภาพก่อนหน้า">‹</button>
+						<button type="button" class="pd-lightbox__nav pd-lightbox__nav--next" data-pd-lightbox-next aria-label="ภาพถัดไป">›</button>`
+								: ''
+						}
+						<img src="${product.gallery[0]}" alt="${product.family} ${product.model}" data-pd-lightbox-image width="1400" height="900" decoding="async">
 					</div>
 				</div>
 				<div class="pd-summary">
@@ -290,14 +351,80 @@
 		</section>
 	`;
 
-	/* Gallery thumbs */
+	/* Gallery thumbs + lightbox */
+	const galleryImgs = Array.isArray(product.gallery) ? product.gallery.filter(Boolean) : [];
+	let galleryIndex = 0;
 	const mainImg = root.querySelector('[data-pd-gallery-main]');
+	const lightbox = root.querySelector('[data-pd-lightbox]');
+	const lightboxImg = root.querySelector('[data-pd-lightbox-image]');
+	const lightboxDialog = root.querySelector('[data-pd-lightbox-dialog]');
+
+	const setGalleryIndex = (index, { syncLightbox = false } = {}) => {
+		if (!galleryImgs.length) return;
+		galleryIndex = ((index % galleryImgs.length) + galleryImgs.length) % galleryImgs.length;
+		const src = galleryImgs[galleryIndex];
+		if (mainImg && src) mainImg.src = src;
+		root.querySelectorAll('[data-pd-gallery-thumb]').forEach((el, i) => {
+			el.classList.toggle('is-active', i === galleryIndex);
+		});
+		const activeThumb = root.querySelector('.pd-gallery__thumb.is-active');
+		activeThumb?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+		if (syncLightbox && lightboxImg && src) lightboxImg.src = src;
+	};
+
+	const openLightbox = () => {
+		if (!lightbox || !galleryImgs.length) return;
+		setGalleryIndex(galleryIndex, { syncLightbox: true });
+		lightbox.hidden = false;
+		document.body.classList.add('is-locked');
+		window.requestAnimationFrame(() => lightboxDialog?.focus({ preventScroll: true }));
+	};
+
+	const closeLightbox = () => {
+		if (!lightbox || lightbox.hidden) return;
+		lightbox.hidden = true;
+		document.body.classList.remove('is-locked');
+	};
+
 	root.querySelectorAll('[data-pd-gallery-thumb]').forEach((btn) => {
 		btn.addEventListener('click', () => {
-			const src = btn.getAttribute('data-pd-gallery-thumb');
-			if (mainImg && src) mainImg.src = src;
-			root.querySelectorAll('[data-pd-gallery-thumb]').forEach((el) => el.classList.toggle('is-active', el === btn));
+			const index = Number(btn.getAttribute('data-pd-gallery-index'));
+			setGalleryIndex(Number.isFinite(index) ? index : 0);
 		});
+	});
+
+	root.querySelector('[data-pd-gallery-open]')?.addEventListener('click', openLightbox);
+	root.querySelectorAll('[data-pd-lightbox-close]').forEach((el) => {
+		el.addEventListener('click', closeLightbox);
+	});
+	root.querySelector('[data-pd-lightbox-prev]')?.addEventListener('click', () => {
+		setGalleryIndex(galleryIndex - 1, { syncLightbox: true });
+	});
+	root.querySelector('[data-pd-lightbox-next]')?.addEventListener('click', () => {
+		setGalleryIndex(galleryIndex + 1, { syncLightbox: true });
+	});
+
+	root.querySelector('[data-pd-thumbs-prev]')?.addEventListener('click', () => {
+		setGalleryIndex(galleryIndex - 1);
+	});
+	root.querySelector('[data-pd-thumbs-next]')?.addEventListener('click', () => {
+		setGalleryIndex(galleryIndex + 1);
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (!lightbox || lightbox.hidden) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeLightbox();
+			return;
+		}
+		if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			setGalleryIndex(galleryIndex - 1, { syncLightbox: true });
+		} else if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			setGalleryIndex(galleryIndex + 1, { syncLightbox: true });
+		}
 	});
 
 	/* Specs carousel */

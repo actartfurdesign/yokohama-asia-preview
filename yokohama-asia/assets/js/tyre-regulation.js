@@ -48,6 +48,8 @@
 			fuel: 'Fuel',
 			wet: 'Wet grip',
 			noise: 'Noise',
+			snow: 'Snow',
+			ice: 'Ice',
 			labelTitle: 'Tyre Label',
 			openPdf: 'เปิดไฟล์ PDF',
 			close: 'ปิด',
@@ -88,6 +90,8 @@
 			fuel: 'Fuel',
 			wet: 'Wet grip',
 			noise: 'Noise',
+			snow: 'Snow',
+			ice: 'Ice',
 			labelTitle: 'Tyre Label',
 			openPdf: 'Open PDF',
 			close: 'Close',
@@ -128,6 +132,8 @@
 			fuel: 'Fuel',
 			wet: 'Wet grip',
 			noise: 'Noise',
+			snow: 'Snow',
+			ice: 'Ice',
 			labelTitle: 'Tyre Label',
 			openPdf: 'Mở PDF',
 			close: 'Đóng',
@@ -231,7 +237,7 @@
 						<p class="tr-card__meta">${escapeHtml(copy.size)}: ${escapeHtml(item.size)} · ${escapeHtml(item.loadSpeed)}</p>
 						<p class="tr-card__meta">${escapeHtml(copy.ean)}: ${escapeHtml(item.ean)}</p>
 						<p class="tr-card__meta">${escapeHtml(copy.article)}: ${escapeHtml(item.articleNo)}</p>
-						<p class="tr-card__scores">${escapeHtml(copy.fuel)} ${escapeHtml(item.fuel)} · ${escapeHtml(copy.wet)} ${escapeHtml(item.wetGrip)} · ${escapeHtml(copy.noise)} ${escapeHtml(item.noise)}</p>
+						<p class="tr-card__scores">${escapeHtml(copy.fuel)} ${escapeHtml(item.fuel)} · ${escapeHtml(copy.wet)} ${escapeHtml(item.wetGrip)} · ${escapeHtml(copy.noise)} ${escapeHtml(item.noise)}${item.snowGrip && item.snowGrip !== '—' ? ` · ${escapeHtml(copy.snow)} ${escapeHtml(item.snowGrip)}` : ''}${item.iceGrip && item.iceGrip !== '—' ? ` · ${escapeHtml(copy.ice)} ${escapeHtml(item.iceGrip)}` : ''}</p>
 						<button type="button" class="btn btn--primary btn--small" data-tr-view-label data-item-id="${escapeHtml(item.id)}">${escapeHtml(copy.viewLabel)}</button>
 					</div>
 				</article>`
@@ -308,14 +314,19 @@
 	const openLabel = (id) => {
 		const item = items.find((row) => row.id === id);
 		if (!item || !modal || !modalBody) return;
+		const pdfBtn = item.labelPdf
+			? `<a class="btn btn--primary" href="${escapeHtml(item.labelPdf)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.openPdf)}</a>`
+			: '';
+		const labelMedia = item.labelImage
+			? `<div class="tr-label-modal__media"><img src="${escapeHtml(item.labelImage)}" alt="Tyre label" width="640" height="800" loading="eager" decoding="async"></div>`
+			: `<p class="tr-empty">${escapeHtml(copy.empty)}</p>`;
 		modalBody.innerHTML = `
 			<p class="tr-label-modal__name">${escapeHtml(item.name)} · ${escapeHtml(item.size)}</p>
 			<p class="tr-label-modal__meta">${escapeHtml(copy.ean)}: ${escapeHtml(item.ean)} · ${escapeHtml(copy.article)}: ${escapeHtml(item.articleNo)}</p>
-			<div class="tr-label-modal__media">
-				<img src="${escapeHtml(item.labelImage)}" alt="Tyre label" width="640" height="800" loading="eager" decoding="async">
-			</div>
+			<p class="tr-label-modal__meta">${escapeHtml(copy.fuel)} ${escapeHtml(item.fuel)} · ${escapeHtml(copy.wet)} ${escapeHtml(item.wetGrip)} · ${escapeHtml(copy.noise)} ${escapeHtml(item.noise)}${item.snowGrip ? ` · ${escapeHtml(copy.snow)} ${escapeHtml(item.snowGrip)}` : ''}${item.iceGrip ? ` · ${escapeHtml(copy.ice)} ${escapeHtml(item.iceGrip)}` : ''}</p>
+			${labelMedia}
 			<div class="tr-label-modal__actions">
-				<a class="btn btn--primary" href="${escapeHtml(item.labelPdf)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.openPdf)}</a>
+				${pdfBtn}
 				<button type="button" class="btn btn--light" data-tr-label-close>${escapeHtml(copy.close)}</button>
 			</div>`;
 		modal.hidden = false;

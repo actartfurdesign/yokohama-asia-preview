@@ -409,9 +409,17 @@
 .about-partners__track {
 	display: flex;
 	width: max-content;
-	gap: 3rem;
 	align-items: center;
-	animation: about-marquee 28s linear infinite;
+	will-change: transform;
+	transform: translate3d(0, 0, 0);
+}
+
+.about-partners__set {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 3rem;
+	padding-right: 3rem;
 }
 
 .about-partners__item {
@@ -427,17 +435,11 @@
 }
 
 .about-partners__item img {
-	height: 36px;
+	display: block;
+	height: 90px;
 	width: auto;
-}
-
-@keyframes about-marquee {
-	from {
-		transform: translateX(0);
-	}
-	to {
-		transform: translateX(-50%);
-	}
+	max-width: 240px;
+	object-fit: contain;
 }
 
 .about-sustain {
@@ -605,6 +607,19 @@
 	color: var(--ya-gray-700);
 }
 
+.about-map__photo {
+	margin: 0 0 0.35rem;
+}
+
+.about-map__photo img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 4px;
+	object-fit: cover;
+	max-height: 180px;
+}
+
 .about-moments {
 	padding: 4.5rem 0 5rem;
 	background: #fff;
@@ -623,70 +638,6 @@
 .about-moments__lead {
 	margin: 0;
 	color: var(--ya-gray-700);
-}
-
-.about-moments__grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1rem;
-}
-
-.about-moment {
-	position: relative;
-	display: block;
-	overflow: hidden;
-	background: #111;
-	aspect-ratio: 4 / 5;
-}
-
-.about-moment img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	transition: transform 0.5s var(--ya-ease), opacity 0.5s var(--ya-ease);
-}
-
-.about-moment__meta {
-	position: absolute;
-	inset: auto 0 0;
-	padding: 1.1rem 1rem 1rem;
-	background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
-	color: #fff;
-	transform: translateY(12px);
-	opacity: 0;
-	transition: opacity 0.3s var(--ya-ease), transform 0.3s var(--ya-ease);
-}
-
-.about-moment:hover img,
-.about-moment:focus-visible img {
-	transform: scale(1.05);
-	opacity: 0.88;
-}
-
-.about-moment:hover .about-moment__meta,
-.about-moment:focus-visible .about-moment__meta {
-	opacity: 1;
-	transform: translateY(0);
-}
-
-.about-moment__handle {
-	display: block;
-	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-}
-
-.about-moment__caption {
-	display: block;
-	margin: 0.25rem 0 0.45rem;
-	font-size: 0.95rem;
-	font-weight: 600;
-}
-
-.about-moment__cta {
-	font-size: 0.78rem;
-	font-weight: 700;
-	color: #ffd8de;
 }
 
 @media (max-width: 960px) {
@@ -743,19 +694,11 @@
 	.about-timeline__media {
 		min-height: 200px;
 	}
-
-	.about-moments__grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 }
 
 @media (max-width: 640px) {
 	.about-hero {
 		min-height: 70vh;
-	}
-
-	.about-moments__grid {
-		grid-template-columns: 1fr;
 	}
 
 	.about-map {

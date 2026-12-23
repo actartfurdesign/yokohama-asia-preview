@@ -27,6 +27,10 @@
 			milestonesTitle: 'เหตุการณ์สำคัญ',
 			milestonesLead: 'เลือกดูไมล์สโตนตามปี',
 			filterAll: 'ทั้งหมด',
+			reportsEyebrow: 'Reports',
+			reportsTitle: 'Sustainability Report',
+			reportsLead: 'ดาวน์โหลดรายงานความยั่งยืนในรูปแบบ PDF',
+			openPdf: 'เปิด PDF',
 		},
 		en: {
 			pageTitle: 'Sustainability — Yokohama Asia',
@@ -45,6 +49,10 @@
 			milestonesTitle: 'Key milestones',
 			milestonesLead: 'Filter milestones by year',
 			filterAll: 'All',
+			reportsEyebrow: 'Reports',
+			reportsTitle: 'Sustainability Report',
+			reportsLead: 'Download sustainability reports as PDF',
+			openPdf: 'Open PDF',
 		},
 		vn: {
 			pageTitle: 'Sustainability — Yokohama Asia',
@@ -63,9 +71,18 @@
 			milestonesTitle: 'Cột mốc quan trọng',
 			milestonesLead: 'Lọc cột mốc theo năm',
 			filterAll: 'Tất cả',
+			reportsEyebrow: 'Reports',
+			reportsTitle: 'Sustainability Report',
+			reportsLead: 'Tải báo cáo bền vững dạng PDF',
+			openPdf: 'Mở PDF',
 		},
 	};
 	const copy = copies[contentLang] || copies.en;
+	const overviewCopy = (data.overview && data.overview.i18n && (data.overview.i18n[contentLang] || data.overview.i18n.en || data.overview.i18n.th)) || {};
+	if (overviewCopy.eyebrow) copy.detailEyebrow = overviewCopy.eyebrow;
+	if (overviewCopy.title) copy.detailTitle = overviewCopy.title;
+	if (overviewCopy.text) copy.detailText = overviewCopy.text;
+	if (overviewCopy.pillarsTitle) copy.pillarsTitle = overviewCopy.pillarsTitle;
 
 	const escapeHtml = (value) =>
 		String(value || '')
@@ -153,4 +170,30 @@
 		});
 	}
 	renderMilestones();
+
+	const reportsEl = root.querySelector('[data-sustain-reports]');
+	const reports = Array.isArray(data.reports) ? data.reports.slice().sort((a, b) => (b.year || 0) - (a.year || 0)) : [];
+	if (reportsEl) {
+		if (!reports.length) {
+			const section = reportsEl.closest('.sustain-reports');
+			if (section) section.setAttribute('hidden', '');
+		} else {
+			reportsEl.innerHTML = reports
+				.map((item) => {
+					const text = localeCopy(item);
+					const year = item.year ? `<p class="sustain-report__year">${escapeHtml(item.year)}</p>` : '';
+					return `
+						<article class="sustain-report">
+							<div class="sustain-report__icon" aria-hidden="true">PDF</div>
+							<div class="sustain-report__body">
+								${year}
+								<h3 class="sustain-report__title">${escapeHtml(text.title)}</h3>
+								<p class="sustain-report__text">${escapeHtml(text.text)}</p>
+								<a class="btn btn--primary btn--small" href="${escapeHtml(item.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.openPdf)}</a>
+							</div>
+						</article>`;
+				})
+				.join('');
+		}
+	}
 })();

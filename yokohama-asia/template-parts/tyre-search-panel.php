@@ -8,6 +8,21 @@
 if (!defined('ABSPATH')) {
 	exit;
 }
+
+$instructions = function_exists('yokohama_asia_get_tyre_instructions')
+	? yokohama_asia_get_tyre_instructions()
+	: array(
+		'car_title'    => __('วิธีค้นหาตามรุ่นรถ', 'yokohama-asia'),
+		'car_text'     => __('เลือกทีละขั้นตอน: ยี่ห้อ → รุ่น → รุ่นย่อย → ปีผลิต → ขนาดยางที่รองรับ', 'yokohama-asia'),
+		'car_bullets'  => __("ข้อมูลรุ่นย่อยและปีผลิตมักอยู่ในคู่มือรถหรือเอกสารทะเบียน\nหากไม่พบรุ่นของคุณ ลองค้นหาตามขนาดยางแทน", 'yokohama-asia'),
+		'car_image'    => '',
+		'size_title'   => __('วิธีอ่านขนาดยาง', 'yokohama-asia'),
+		'size_text'    => __('ยางทุกเส้นมีเครื่องหมายด้านข้างระบุความกว้าง อัตราส่วน และเส้นผ่านศูนย์กลางกระทะล้อ', 'yokohama-asia'),
+		'size_bullets' => __("ความกว้าง — ตัวเลขแรก หน่วยมิลลิเมตร\nอัตราส่วน — ตัวเลขที่สอง ความสูงแก้มยางเป็นเปอร์เซ็นต์ของความกว้าง\nเส้นผ่านศูนย์กลาง — ตัวเลขที่สาม หน่วยนิ้ว", 'yokohama-asia'),
+		'size_image'   => '',
+	);
+$car_bullets = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($instructions['car_bullets'] ?? '')) ?: array())));
+$size_bullets = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($instructions['size_bullets'] ?? '')) ?: array())));
 ?>
 
 <div class="tyre-search" data-tyre-search hidden>
@@ -74,21 +89,36 @@ if (!defined('ABSPATH')) {
 		<div class="tyre-search__instructions" data-instructions hidden>
 			<button type="button" class="tyre-search__instructions-close" data-instructions-close>&times;</button>
 			<div data-instructions-car>
-				<h3><?php esc_html_e('วิธีค้นหาตามรุ่นรถ', 'yokohama-asia'); ?></h3>
-				<p><?php esc_html_e('เลือกทีละขั้นตอน: ยี่ห้อ → รุ่น → รุ่นย่อย → ปีผลิต → ขนาดยางที่รองรับ', 'yokohama-asia'); ?></p>
-				<ul>
-					<li><?php esc_html_e('ข้อมูลรุ่นย่อยและปีผลิตมักอยู่ในคู่มือรถหรือเอกสารทะเบียน', 'yokohama-asia'); ?></li>
-					<li><?php esc_html_e('หากไม่พบรุ่นของคุณ ลองค้นหาตามขนาดยางแทน', 'yokohama-asia'); ?></li>
-				</ul>
+				<h3><?php echo esc_html((string) $instructions['car_title']); ?></h3>
+				<?php if (!empty($instructions['car_image'])) : ?>
+					<p class="tyre-search__instructions-media">
+						<img src="<?php echo esc_url((string) $instructions['car_image']); ?>" alt="" loading="lazy" decoding="async">
+					</p>
+				<?php endif; ?>
+				<p><?php echo esc_html((string) $instructions['car_text']); ?></p>
+				<?php if ($car_bullets) : ?>
+					<ul>
+						<?php foreach ($car_bullets as $bullet) : ?>
+							<li><?php echo esc_html($bullet); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 			</div>
 			<div data-instructions-size hidden>
-				<h3><?php esc_html_e('วิธีอ่านขนาดยาง', 'yokohama-asia'); ?></h3>
-				<p><?php esc_html_e('ยางทุกเส้นมีเครื่องหมายด้านข้างระบุความกว้าง อัตราส่วน และเส้นผ่านศูนย์กลางกระทะล้อ', 'yokohama-asia'); ?></p>
-				<ul>
-					<li><strong><?php esc_html_e('ความกว้าง', 'yokohama-asia'); ?></strong> — <?php esc_html_e('ตัวเลขแรก หน่วยมิลลิเมตร', 'yokohama-asia'); ?></li>
-					<li><strong><?php esc_html_e('อัตราส่วน', 'yokohama-asia'); ?></strong> — <?php esc_html_e('ตัวเลขที่สอง ความสูงแก้มยางเป็นเปอร์เซ็นต์ของความกว้าง', 'yokohama-asia'); ?></li>
-					<li><strong><?php esc_html_e('เส้นผ่านศูนย์กลาง', 'yokohama-asia'); ?></strong> — <?php esc_html_e('ตัวเลขที่สาม หน่วยนิ้ว', 'yokohama-asia'); ?></li>
-				</ul>
+				<h3><?php echo esc_html((string) $instructions['size_title']); ?></h3>
+				<?php if (!empty($instructions['size_image'])) : ?>
+					<p class="tyre-search__instructions-media">
+						<img src="<?php echo esc_url((string) $instructions['size_image']); ?>" alt="" loading="lazy" decoding="async">
+					</p>
+				<?php endif; ?>
+				<p><?php echo esc_html((string) $instructions['size_text']); ?></p>
+				<?php if ($size_bullets) : ?>
+					<ul>
+						<?php foreach ($size_bullets as $bullet) : ?>
+							<li><?php echo esc_html($bullet); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 			</div>
 		</div>
 	</aside>

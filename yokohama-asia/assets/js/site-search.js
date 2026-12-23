@@ -82,14 +82,18 @@
 	const articles = (window.yokohamaArticles || []).filter(inMarket).map(localizeArticle);
 	const dealersUrl =
 		(window.yokohamaAsia && window.yokohamaAsia.dealersUrl) || 'preview-dealers';
-	const dealers = (window.yokohamaDealers || [])
-		.filter(inMarket)
-		.map((item) => ({
-			...item,
-			url:
-				item.url ||
-				`${dealersUrl}${String(dealersUrl).includes('?') ? '&' : '?'}id=${encodeURIComponent(item.id)}`,
-		}));
+	const dealersSource =
+		(window.yokohamaDealersFromWp && window.yokohamaDealersFromWp.length
+			? window.yokohamaDealersFromWp
+			: null) ||
+		window.yokohamaDealers ||
+		[];
+	const dealers = dealersSource.filter(inMarket).map((item) => ({
+		...item,
+		url:
+			item.url ||
+			`${dealersUrl}${String(dealersUrl).includes('?') ? '&' : '?'}id=${encodeURIComponent(item.id)}`,
+	}));
 
 	const matchesQuery = (haystack, q) => {
 		if (!q) return false;

@@ -50,6 +50,7 @@ get_header();
 			</div>
 
 			<div data-media-list></div>
+			<nav class="lineup-pager" data-media-pager hidden aria-label="<?php esc_attr_e('หน้า', 'yokohama-asia'); ?>"></nav>
 		</div>
 	</section>
 </main>

@@ -97,6 +97,40 @@
 		},
 	};
 	const copy = copies[contentLang] || copies.en;
+	const pickSection = (section) =>
+		(section && section.i18n && (section.i18n[contentLang] || section.i18n.en || section.i18n.th)) || {};
+
+	const heroCopy = pickSection(data.heroSection);
+	if (heroCopy.eyebrow) copy.heroEyebrow = heroCopy.eyebrow;
+	if (heroCopy.title) copy.heroTitle = heroCopy.title;
+	if (heroCopy.lead) copy.heroLead = heroCopy.lead;
+
+	const overviewCopy = pickSection(data.overview);
+	if (overviewCopy.eyebrow) copy.philosophyEyebrow = overviewCopy.eyebrow;
+	if (overviewCopy.title) copy.philosophyTitle = overviewCopy.title;
+	if (overviewCopy.text) copy.philosophyLead = overviewCopy.text;
+
+	const catalogueCopy = pickSection(data.catalogueSection);
+	if (catalogueCopy.eyebrow) copy.catalogueEyebrow = catalogueCopy.eyebrow;
+	if (catalogueCopy.title) copy.catalogueTitle = catalogueCopy.title;
+	if (catalogueCopy.lead) copy.catalogueLead = catalogueCopy.lead;
+
+	const partnersCopy = pickSection(data.partnersSection);
+	if (data.partnersSection) {
+		if (typeof partnersCopy.eyebrow === 'string') copy.partnersEyebrow = partnersCopy.eyebrow;
+		if (typeof partnersCopy.title === 'string') copy.partnersTitle = partnersCopy.title;
+		if (typeof partnersCopy.lead === 'string') copy.partnersLead = partnersCopy.lead;
+	}
+
+	const insightsCopy = pickSection(data.insightsSection);
+	if (insightsCopy.eyebrow) copy.insightsEyebrow = insightsCopy.eyebrow;
+	if (insightsCopy.title) copy.insightsTitle = insightsCopy.title;
+	if (insightsCopy.lead) copy.insightsLead = insightsCopy.lead;
+
+	const articlesCopy = pickSection(data.articlesSection);
+	if (articlesCopy.eyebrow) copy.articlesEyebrow = articlesCopy.eyebrow;
+	if (articlesCopy.title) copy.articlesTitle = articlesCopy.title;
+	if (articlesCopy.lead) copy.articlesLead = articlesCopy.lead;
 
 	const escapeHtml = (value) =>
 		String(value || '')
@@ -108,7 +142,18 @@
 	document.title = copy.pageTitle;
 	root.querySelectorAll('[data-i18n]').forEach((el) => {
 		const key = el.getAttribute('data-i18n');
-		if (key && typeof copy[key] === 'string') el.textContent = copy[key];
+		if (!key || typeof copy[key] !== 'string') return;
+		const value = String(copy[key]).trim();
+		if (value === '' && (key === 'partnersLead' || key === 'partnersEyebrow' || key === 'partnersTitle')) {
+			el.remove();
+			return;
+		}
+		el.textContent = copy[key];
+	});
+	root.querySelectorAll('.corp-partners__lead').forEach((el) => {
+		if (!String(el.textContent || '').trim()) {
+			el.remove();
+		}
 	});
 
 	const hero = root.querySelector('[data-corporate-hero]');
@@ -181,16 +226,84 @@
 	renderCatalogues();
 
 	const partnersTrack = root.querySelector('[data-partners-track]');
-	if (partnersTrack && Array.isArray(data.partners)) {
+	if (partnersTrack && Array.isArray(data.partners) && data.partners.length) {
 		const logos = data.partners
 			.map(
 				(item) => `
 				<div class="about-partners__item" title="${escapeHtml(item.name)}">
-					<img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.name)}" width="120" height="40" loading="lazy" decoding="async">
+					<img src="${escapeHtml(item.logo)}" alt="${escapeHtml(item.name)}" width="120" height="90" loading="eager" decoding="async">
 				</div>`
 			)
 			.join('');
-		partnersTrack.innerHTML = logos + logos;
+		const setHtml = `<div class="about-partners__set">${logos}</div>`;
+		partnersTrack.innerHTML = setHtml + setHtml;
+
+		const viewport = partnersTrack.parentElement;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let loopWidth = 0;
+		let offset = 0;
+		let lastTs = 0;
+		let rafId = 0;
+		const speed = 48;
+
+		const waitImages = () =>
+			Promise.all(
+				[...partnersTrack.querySelectorAll('img')].map(
+					(img) =>
+						img.complete
+							? Promise.resolve()
+							: new Promise((resolve) => {
+									img.addEventListener('load', resolve, { once: true });
+									img.addEventListener('error', resolve, { once: true });
+								})
+				)
+			);
+
+		const measure = () => {
+			const first = partnersTrack.querySelector('.about-partners__set');
+			loopWidth = first ? first.getBoundingClientRect().width : 0;
+			if (viewport) {
+				while (loopWidth > 0 && partnersTrack.scrollWidth < viewport.clientWidth * 2 + 80) {
+					partnersTrack.insertAdjacentHTML('beforeend', setHtml);
+				}
+				const again = partnersTrack.querySelector('.about-partners__set');
+				loopWidth = again ? again.getBoundingClientRect().width : loopWidth;
+			}
+		};
+
+		const tick = (ts) => {
+			if (!loopWidth) {
+				rafId = requestAnimationFrame(tick);
+				return;
+			}
+			if (!lastTs) lastTs = ts;
+			const dt = Math.min(0.05, (ts - lastTs) / 1000);
+			lastTs = ts;
+			offset += speed * dt;
+			if (offset >= loopWidth) {
+				offset -= loopWidth;
+			}
+			partnersTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
+			rafId = requestAnimationFrame(tick);
+		};
+
+		waitImages().then(() => {
+			measure();
+			if (reduceMotion || !loopWidth) return;
+			rafId = requestAnimationFrame(tick);
+		});
+
+		window.addEventListener(
+			'resize',
+			() => {
+				const prev = loopWidth;
+				measure();
+				if (prev > 0 && loopWidth > 0) {
+					offset = offset % loopWidth;
+				}
+			},
+			{ passive: true }
+		);
 	}
 
 	const insightsEl = root.querySelector('[data-insights-list]');
@@ -198,10 +311,12 @@
 		insightsEl.innerHTML = data.insights
 			.map((item) => {
 				const text = localeCopy(item);
+				const year = item.year ? `<p class="corp-insight__year">${escapeHtml(item.year)}</p>` : '';
 				return `
 					<article class="corp-insight">
 						<div class="corp-insight__icon" aria-hidden="true">PDF</div>
 						<div class="corp-insight__body">
+							${year}
 							<h3 class="corp-insight__title">${escapeHtml(text.title)}</h3>
 							<p class="corp-insight__text">${escapeHtml(text.text)}</p>
 							<a class="btn btn--primary btn--small" href="${escapeHtml(item.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy.openPdf)}</a>

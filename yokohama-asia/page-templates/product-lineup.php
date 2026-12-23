@@ -17,6 +17,7 @@ $family_map = array(
 	'advan'     => 'ADVAN',
 	'geolandar' => 'GEOLANDAR',
 	'bluearth'  => 'BLUEARTH',
+	'iceguard'  => 'iceGUARD',
 );
 
 $page_slug = get_post_field('post_name', get_queried_object_id());
@@ -26,6 +27,7 @@ $family_copy = array(
 	'ADVAN'     => __('ยางสมรรถนะสูงจาก ADVAN สำหรับผู้ขับที่ต้องการการควบคุม ความแม่นยำ และประสบการณ์การขับขี่ระดับสูง', 'yokohama-asia'),
 	'GEOLANDAR' => __('ยาง GEOLANDAR สำหรับ SUV และออฟโรด ทนทาน มั่นใจได้ทั้งบนถนนและนอกเส้นทาง', 'yokohama-asia'),
 	'BLUEARTH'  => __('ยาง BLUEARTH ที่เน้นความนุ่มนวล ประหยัดน้ำมัน และความสะดวกสบายในชีวิตประจำวัน', 'yokohama-asia'),
+	'iceGUARD'  => __('ยาง iceGUARD สำหรับสภาพหนาวและถนนลื่น มั่นใจทุกการยึดเกาะ', 'yokohama-asia'),
 );
 
 $hero_title = $locked_family
@@ -42,6 +44,9 @@ $hero_text = $locked_family && isset($family_copy[$locked_family])
 
 $dealers_url = home_url('/dealers/');
 $compare_url = home_url('/comparison/');
+$hero_image = function_exists('yokohama_asia_products_hero_banner_url')
+	? yokohama_asia_products_hero_banner_url()
+	: content_url('uploads/2026/12/banner3.jpg');
 
 get_header();
 ?>
@@ -54,8 +59,9 @@ get_header();
 	data-compare-url="<?php echo esc_url($compare_url); ?>"
 	<?php echo $locked_family ? ' data-lineup-family="' . esc_attr($locked_family) . '"' : ''; ?>
 >
-	<section class="lineup-hero">
-		<div class="container">
+	<section class="lineup-hero lineup-hero--banner">
+		<div class="lineup-hero__media" style="background-image:url('<?php echo esc_url($hero_image); ?>')" aria-hidden="true"></div>
+		<div class="lineup-hero__content container">
 			<nav class="breadcrumb" aria-label="breadcrumb">
 				<a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('หน้าแรก', 'yokohama-asia'); ?></a>
 				<span aria-hidden="true">/</span>

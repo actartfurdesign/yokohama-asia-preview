@@ -53,6 +53,13 @@
 		/* ignore */
 	}
 
+	try {
+		const maxAge = 60 * 60 * 24 * 365;
+		document.cookie = `yaMarket=${encodeURIComponent(market.code)};path=/;max-age=${maxAge};SameSite=Lax`;
+	} catch (error) {
+		/* ignore */
+	}
+
 	window.yokohamaProductHref = (id) => {
 		const code = String(id || '').trim();
 		if (!code) return 'preview-products';
